@@ -315,9 +315,6 @@
   .paper-featured .score-table td,.paper-featured .score-table th{font-size:.68rem}
 }
 
-.supporting-comparison{margin:1rem 0}
-.supporting-comparison>summary{font-weight:720;color:var(--claude)}
-#dashboard-cash-flow,#dashboard-wellness{margin-top:1rem}
 @media screen{
   .shell .hero h1{max-width:24ch}
 }
@@ -357,14 +354,7 @@
       <details class="details"><summary>Methods and coverage</summary><div id="methods"></div></details>
     </section>
     <section class="panel result-grid" aria-label="Four-product score grid"><div id="dashboard-score-grid"></div></section>
-    <details class="panel supporting-comparison">
-      <summary>Question-level results · Cash flow planning</summary>
-      <div id="dashboard-cash-flow"></div>
-    </details>
-    <details class="panel supporting-comparison">
-      <summary>Question-level results · Mental wellness</summary>
-      <div id="dashboard-wellness"></div>
-    </details>
+    <section class="panel" id="dashboard-featured-questions"></section>
     <section class="panel" id="dashboard-study-design"></section>
     <details class="panel cue-format-panel">
       <summary>Supporting comparison · Brief vs. detailed grounding</summary>
@@ -856,42 +846,24 @@ function cueAverage(product, cue, j, c) {
 
 function gridSection() {
   const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
-  return `<h2>Score changes by product and criterion</h2><p>Each cell shows the mean change and baseline → grounded scores. Values are rounded independently.</p>${resultGrid()}
+  return `<h2>Score changes by product and criterion</h2><p>Overall means use all seven questions per product. Each cell shows the mean change and baseline → grounded scores. Values are rounded independently.</p>${resultGrid()}
   <div class="reading-notes"><p><strong>Subscriptions.</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
 }
 
-const questionSummaries = {
-  'cash-flow-planning': {
-    1:'What decision should the planner help with, and what would you check beyond the bank balance?',
-    2:'If a payment might arrive late, what would you check and which commitment would be hardest to change?',
-    7:'What would you keep in the planner, and what gap would stop you using it regularly?',
-  },
-  'mental-wellness': {
-    1:'Where would you go first for help when coping gets harder, and why choose it over an app?',
-    2:'What should the app do after several days away, and what would make you return or leave?',
-    3:'If the check-in labels do not fit, what would you share and how should the app use it?',
-    4:'How would you spend a ten-minute break, and what would make it worthwhile?',
-    5:'After two weeks without a benefit, what would make you continue, change course or leave?',
-    6:'Would you share a wellness summary? What would you include, leave out or worry someone would misread?',
-    7:'What would bring you back to the app, and what boundary should it respect?',
-  },
-};
+const featuredExamples = [
+  ['victoria_C1_cashflow_fine_short_demographics#1', 'If a payment might arrive late, what would you check and which commitment would be hardest to change?'],
+  ['amelia_C2_wellness_fine_short_behavioral#2', 'If the check-in labels do not fit, what would you share and how should the app use it?'],
+  ['amelia_C3_sexual_fine_short_behavioral#3', 'What would make you speak with a clinician or put it off, and what would you want to clarify first?'],
+  ['victoria_C4_sub_fine_short_demographics#6', 'What would make a subscription manager worth using? What would you keep, and whose needs would make a gap matter?'],
+].map(([run,summary])=>({item:data.cases[caseIndex[run]-1],summary}));
 
-function questionGrid(product, rows, questions, className) {
-  const selected = data.questions[product].filter(({q})=>questions.includes(q));
-  return `<div class="table-scroll"><table class="study-grid question-score-grid ${className}">${gridHeader('Question (shortened)', ['Conseq.','Spec.','Insight'])}<tbody>${selected.map(({q,text})=>
-  `<tr><th scope="row" title="${esc(text)}"><b>Q${q}</b> · ${esc(questionSummaries[product][q])}</th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(rows,j,c,[q]))).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-
-function cashFlowQuestionResults() {
-  return `<h2>Cash flow questions</h2><p>Mean score change from baseline · 120 comparisons per question across all eight configurations.</p>
-    ${questionGrid('cash-flow-planning',cashFlowRows,[1,2,7],'finance-grid')}`;
-}
-
-function posterQuestionResults() {
-  return `<h2>Mental wellness questions</h2>
-    <p>Mean score change from baseline · 104 comparisons per question across all eight configurations.</p>
-    ${questionGrid('mental-wellness',wellnessRows,allQuestions,'wellness-grid')}`;
+function featuredQuestionResults() {
+  return `<h2>Questions featured in the answer pairs</h2>
+    <p>One question per product. Each cell shows the mean change from baseline across all eight grounding configurations for that question.</p>
+    <div class="table-scroll"><table class="study-grid question-score-grid">${gridHeader('Question (shortened)', ['Conseq.','Spec.','Insight'])}<tbody>${featuredExamples.map(({item:{product,q,question},summary})=>{
+      const rows = data.runs.filter(r=>r.product===product);
+      return `<tr data-featured-question="${product}/${q}"><th scope="row" title="${esc(question)}"><b>${data.products[product]} · Q${q}</b><br>${esc(summary)}<small>${rows.length} matched comparisons per judge</small></th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(rows,j,c,[q]))).join('')).join('')}</tr>`;
+    }).join('')}</tbody></table></div>`;
 }
 
 function wellnessDistributionReadout() {
@@ -904,7 +876,7 @@ function wellnessDistributionReadout() {
   return `<p class="wellness-readout"><strong>Mental wellness consequence.</strong> ${readout}. Both scores rose in ${agreed} of ${claude.length} matched answer pairs.</p>`;
 }
 
-function wellnessSection() {
+function wellnessSensitivity() {
   const [lower,tied,higher,mixed] = agreeCount(wellnessRows);
   const c2 = judges.map(([j])=>cueAverage('mental-wellness','C2 fine',j,'consequence'));
   const topic = data.questions['mental-wellness'].filter(q=>q.phase==='topic').map(q=>q.q);
@@ -915,7 +887,7 @@ function wellnessSection() {
   };
   const shared = Object.keys(people).flatMap(p=>Object.keys(cueNames).map(cue=>wellnessRows.filter(r=>r.person===p&&r.cue===cue)))
     .filter(rows=>judges.every(([j])=>stats(rows,j,'consequence').delta>0)).length;
-  return `<h2>Mental wellness scores by question</h2><p>Mental wellness · all eight configurations · 104 matched comparisons per question.</p>${questionGrid('mental-wellness',wellnessRows,allQuestions,'wellness-grid')}
+  return `<h2>Mental wellness sensitivity checks</h2>
   ${wellnessDistributionReadout()}
   <div class="reading-notes"><p>Mental wellness had the largest pooled consequence gain. Both judges scored it higher in ${higher} of ${wellnessRows.length} interview comparisons, lower in ${lower}, and tied in ${tied}. Directions differed in ${mixed}, including cases where one judge tied.</p><p>Mean consequence rose under both judges for ${sharedPeople}/5 personas and ${sharedCues}/8 configurations when averaged separately, and for ${shared}/40 individual persona × configuration combinations.</p><p><strong>C2 detailed</strong> had the largest average consequence gain across the seven wellness questions (${signed(c2[0])} Claude, ${signed(c2[1])} GPT).</p><p>Across configurations, consequence changes averaged ${signed(turnStats(wellnessRows,'C','consequence',topic).delta)} Claude and ${signed(turnStats(wellnessRows,'G','consequence',topic).delta)} GPT on the four topic-only questions. On the three screen questions they averaged ${signed(turnStats(wellnessRows,'C','consequence',screen).delta)} and ${signed(turnStats(wellnessRows,'G','consequence',screen).delta,3)}, respectively. GPT baseline consequence was 3 in ${ceilingShare(screen)}% of screen comparisons and ${ceilingShare(topic)}% of topic-only comparisons. The question wording and order also differed.</p></div>`;
 }
@@ -1012,13 +984,7 @@ function wellnessEvidence(pattern, interactive, leadWithChange) {
 }
 
 function selectedExamples(interactive) {
-  const runs = [
-    'victoria_C1_cashflow_fine_short_demographics#1',
-    featuredPatterns[0].proof,
-    'amelia_C3_sexual_fine_short_behavioral#3',
-    'victoria_C4_sub_fine_short_demographics#6',
-  ];
-  return runs.map(run=>featuredPair(data.cases[caseIndex[run]-1],patterns.find(p=>p.proof===run),interactive,true));
+  return featuredExamples.map(({item})=>featuredPair(item,patterns.find(p=>p.proof===item.run),interactive,true));
 }
 
 const evidenceLegend = `${curveLegend} Cue and transition fit (0–3) rate how well the answer follows its assigned state and shift between turns. Green highlights grounded wording and tan highlights baseline wording.`;
@@ -1115,7 +1081,7 @@ function methodsSupplement() {
       <p>The Experiment Studio packet implementation supplies the persona profile, question and current answer, preceding dialogue, and screenshots where available. The rubric instructs judges to omit condition labels, and saved records use opaque packet IDs. The original requests were unavailable for inspection, so blinding remains unverified.</p>
       <details class="details"><summary>Archived judge rubric and snapshot checksums</summary><p>Rubric SHA-256 <code>${m.rubricSha256}</code><br>Score snapshot SHA-256 <code>${m.snapshotSha256}</code></p><pre>${esc(m.rubric)}</pre></details>
     </section>
-    <section class="panel">${checksSection()}</section>
+    <section class="panel">${checksSection()}<details class="details"><summary>Mental wellness sensitivity checks</summary>${wellnessSensitivity()}</details></section>
     <section class="panel"><h2>How the question-level patterns were checked</h2>${journeyMethod()}${printJourneySummary()}<p><a href="#journeys">Explore all 28 questions and their answer examples</a> · <a href="#evidence/${caseIndex[q3.run]}">Read the full Q3 check-in pair</a></p></section>
     <section class="panel"><h2>Subscription specificity ceiling across the study</h2>${transitionGrids('subscription-management','specificity',allQuestions,'all seven questions · all eight configurations',`GPT scored ${ceiling}/${total} distinct baseline answers at 3. The other ${total-ceiling} baselines started at 2 and rose to 3 in all ${counts[2][3]} comparisons that reused them.`)}<p><a href="#contributions">See the contribution matrix and the underlying cases</a> · <a href="#results">See the detailed brief-versus-detailed comparison</a></p></section>`;
 }
@@ -1144,9 +1110,9 @@ function renderPrint() {
   <section class="panel paper-distribution"><div class="paper-distribution-head"><h2>Quantitative findings across four products</h2><p>${distributionCaption('consequence',0)}</p></div>
     ${pairedDistribution(products,data.runs,'consequence',allQuestions)}${overallDistributionNote()}</section>
   <div class="paper-columns paper-quantitative">
-    <div class="paper-column results-column"><section class="panel">${gridSection()}</section><section class="panel">${cashFlowQuestionResults()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${posterQuestionResults()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${printMethods()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
+    <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
+    <div class="paper-column results-column"><section class="panel">${featuredQuestionResults()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
+    <div class="paper-column results-column"><section class="panel">${printMethods()}</section></div>
   </div>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
     <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} These selected examples illustrate gains at different stages.</p></div>
@@ -1197,8 +1163,7 @@ $('dashboard-signals').innerHTML = qualitativeFindings();
 $('dashboard-journey-patterns').innerHTML = signalSection(true);
 $('dashboard-implications').innerHTML = productImplications();
 $('dashboard-cue-format').innerHTML = cueFormatSection()+cueFormatMatches();
-$('dashboard-cash-flow').innerHTML = cashFlowQuestionResults();
-$('dashboard-wellness').innerHTML = wellnessSection();
+$('dashboard-featured-questions').innerHTML = featuredQuestionResults();
 $('journey-method').innerHTML = journeyMethod();
 $('journey-filters').innerHTML = `<label class="select-label">Product<select id="atlas-product">${products.map(([p,n])=>`<option value="${p}">${n}</option>`).join('')}</select></label><label class="select-label">Criterion<select id="atlas-criterion">${criteria.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label><label class="select-label">Show rows by<select id="atlas-group"><option value="question">Question</option><option value="phase">Prompt type</option></select></label><label class="select-label">Included profiles<select id="atlas-cohort"><option value="all">All complete matches</option><option value="full">Full biographies only</option><option value="common">Four fully covered personas</option></select></label>`;
 $('journey-filters').addEventListener('change',renderAtlas);
