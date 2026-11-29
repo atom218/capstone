@@ -215,6 +215,8 @@
 #dashboard-signals>.pair-legend{margin-bottom:.9rem}
 .qualitative-subscription{max-width:68rem;margin-bottom:1.4rem}
 .qualitative-subscription .featured-pair{margin-top:.57rem}
+.qualitative-counterexample{max-width:68rem;margin-top:1.4rem}
+.qualitative-counterexample .featured-pair{margin-top:.57rem}
 @media print{
   .paper-qualitative{display:grid;gap:.26rem}
   .paper-section-head{display:flex;align-items:baseline;gap:.5rem;padding:.22rem .46rem;background:#eaf4f0;border-radius:.24rem}
@@ -340,7 +342,7 @@
     <p class="results-next"><a href="#journeys">See the qualitative findings</a></p>
   </section>
   <section id="journeys" class="view" aria-labelledby="journeys-title" hidden>
-    <div class="intro"><h1 id="journeys-title">Qualitative findings</h1><p>These matched examples show what grounding added or lost in subscription renewal and mental wellness. Each comparison uses the same question, product, persona and biography.</p></div>
+    <div class="intro"><h1 id="journeys-title">Qualitative findings</h1><p>The strongest examples show what grounding added to subscription renewal and mental wellness answers, and which criteria improved. Each comparison uses the same question, product, persona and biography.</p></div>
     <section class="panel" id="dashboard-signals"></section>
     <section class="panel" id="dashboard-journey-patterns"></section>
     <section class="panel" id="dashboard-implications"></section>
@@ -514,13 +516,15 @@ function pairComparison(item) {
 const featuredChanges = {
   'victoria_C2_sub_fine_full#1': [
     ['Added','A way to request a refund for a charge that already went through. The baseline focuses on assessing value and mentions cancellation elsewhere in the interview.'],
+    ['This pair','Specificity, insight and user consequence all rose from 2 to 3 with both judges.'],
   ],
   'steven_C2_wellness_coarse_short_behavioral#3': [
     ['Lost','When to choose A short pause or Room to reflect.'],
     ['Added','An alternative during the break: set the phone aside to clear his head.'],
   ],
   'amelia_C2_wellness_fine_short_behavioral#2': [
-    ['Added','The user asks how the app would use the information before sharing more. She may skip the check-in if sharing will not help.'],
+    ['Added','The user wants to know how the app would use her information before sharing more. She may skip the check-in if sharing brings no benefit.'],
+    ['This pair','User consequence rose from 1 to 2 with Claude and from 1 to 3 with GPT.'],
   ],
 };
 
@@ -529,15 +533,15 @@ function pairContent(item, pattern, options = {}) {
   const changes = featuredChanges[item.run] || [['What changed',item.change]];
   const loss = changes[0][0]==='Lost';
   const question = `<div class="pair-question"><p><strong>Q${item.q} · ${esc(questionLabel(item.product,item.q))}</strong></p><p>${esc(item.question)}</p></div>`;
-  return `<p class="case-meta">${data.products[item.product]} · ${people[item.person]} · ${cueNames[item.cue]} · Q${item.q}${options.showBio?` · ${bios[item.bio]}`:''}</p>
-  ${transition?question:''}
+  const context = `${transition?question:''}
   <div class="pair-context ${transition?'has-transitions':''}">
     ${markedJourney(item.cue,item.q,item.run)}
     ${transition||question}
-  </div>
-  <div class="${pattern?'pair-summary':''}">
-  ${pattern?patternScores(pattern):''}
-  <div class="change-note${loss?' change-loss':''}">${changes.map(([label,description])=>`<p><strong>${label}.</strong> ${esc(description)}</p>`).join('')}${options.showProductQuestion&&item.test?`<p><strong>Product question.</strong> ${esc(item.test)}</p>`:''}</div></div>
+  </div>`;
+  const scores = pattern?patternScores(pattern):'';
+  const note = `<div class="change-note${loss?' change-loss':''}">${changes.map(([label,description])=>`<p><strong>${label}.</strong> ${esc(description)}</p>`).join('')}${options.showProductQuestion&&item.test?`<p><strong>Product question.</strong> ${esc(item.test)}</p>`:''}</div>`;
+  return `<p class="case-meta">${data.products[item.product]} · ${people[item.person]} · ${cueNames[item.cue]} · Q${item.q}${options.showBio?` · ${bios[item.bio]}`:''}</p>
+  ${options.leadWithChange?`${note}${context}${scores}`:`${context}<div class="${pattern?'pair-summary':''}">${scores}${note}</div>`}
   ${pairComparison(item)}`;
 }
 
@@ -861,9 +865,9 @@ function signalSection(interactive) {
     <div class="reading-notes"><p>For the sexual health partner question, Roller-Coaster / Cools Off brief averaged ${briefC} Claude and ${briefG} GPT. The detailed cue moved the scores in the opposite direction.</p></div>`;
 }
 
-function featuredPair(item, pattern, interactive) {
+function featuredPair(item, pattern, interactive, leadWithChange) {
   return `<article class="paper-pair featured-pair" data-case="${esc(item.run)}">
-    <h3>${esc(item.title)}</h3>${pairContent(item,pattern)}
+    <h3>${esc(item.title)}</h3>${pairContent(item,pattern,{leadWithChange})}
     ${pattern?patternComparison(pattern):''}
     ${interactive?`<p class="full-pair-link"><a href="#evidence/${caseIndex[item.run]}">Open answer pair details</a></p>`:''}
   </article>`;
@@ -894,9 +898,10 @@ function wellnessJourneyComparison(interactive) {
   return `<article class="paper-pair journey-comparison" data-case="wellness-q7-journey-comparison">
     <h3>Steady Warm-Up turns a privacy concern into a reason to stop</h3>
     <p class="case-meta">Mental wellness · Victoria Oliver · short biography with work and habits · both cues brief</p>
+    <div class="change-note"><p><strong>Added.</strong> Steady Warm-Up (C4) makes excessive data requests a reason to stop using the app.</p><p><strong>This pair.</strong> C4 raised user consequence from 1 to 2 with Claude and 1 to 3 with GPT. C3 named nudges and assumptions. GPT specificity rose from 2 to 3.</p></div>
     <div class="pair-question"><p><strong>Q7 · ${esc(questionLabel(c4.product,c4.q))}</strong></p><p>${esc(c4.question)}</p></div>
     <div class="journey-comparison-curves">${[c3,c4].map(e=>markedJourney(e.cue,e.q,e.run)).join('')}</div>
-    <div class="change-note"><p><strong>Added.</strong> Steady Warm-Up (C4) makes excessive data requests a reason to stop using the app. C3 names constant nudges and assumptions about what is best for the user. GPT specificity rises with C3, and both judges score C4 higher on consequence.</p></div>
+
     <div class="answer-grid three-answers">${answers.map(([label,answer,mark],i)=>`<div class="answer${i===0?' baseline':''}"><strong>${label}</strong><p>${highlight(answer,mark)}</p></div>`).join('')}</div>
     <div class="table-scroll"><p class="score-scope">Selected answers · individual rubric scores</p><table class="study-grid comparison-scores">${gridHeader('Criterion',['Base','C3','C4'])}<tbody>
     ${criteria.map(([k,label])=>`<tr><th scope="row">${label}</th>${judges.map(([j])=>`<td>${c4.scores[j][k][0]}</td><td>${c3.scores[j][k][1]}</td><td>${c4.scores[j][k][1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -909,12 +914,11 @@ function wellnessJourneyComparison(interactive) {
 
 function subscriptionEvidence(interactive) {
   return `<h2>Subscription renewal</h2>
-    <p class="pair-legend">The transition grids show where scores had room to rise.</p>
-    ${featuredPair(data.cases[caseIndex[subscriptionExample]-1],null,interactive)}`;
+    ${featuredPair(data.cases[caseIndex[subscriptionExample]-1],null,interactive,true)}`;
 }
 
-function wellnessEvidence(pattern, interactive) {
-  return featuredPair(data.cases[caseIndex[pattern.proof]-1],pattern,interactive);
+function wellnessEvidence(pattern, interactive, leadWithChange) {
+  return featuredPair(data.cases[caseIndex[pattern.proof]-1],pattern,interactive,leadWithChange);
 }
 
 const evidenceLegend = `${curveLegend} Green highlights grounded wording. Tan highlights the corresponding baseline wording.`;
@@ -922,10 +926,11 @@ const evidenceLegend = `${curveLegend} Green highlights grounded wording. Tan hi
 function qualitativeFindings() {
   return `<p class="pair-legend">${evidenceLegend}</p>
     <section class="qualitative-subscription">${subscriptionEvidence(true)}</section>
-    <section class="qualitative-wellness"><h2>Mental wellness examples</h2>
+    <section class="qualitative-wellness"><h2>Where grounding helped in mental wellness</h2>
       <div class="featured-columns"><div>${wellnessJourneyComparison(true)}</div>
-        <div>${wellnessEvidence(featuredPatterns[1],true)}${wellnessEvidence(featuredPatterns[0],true)}</div></div>
-    </section>`;
+        <div>${wellnessEvidence(featuredPatterns[0],true,true)}</div></div>
+    </section>
+    <section class="qualitative-counterexample"><h2>Where grounding lost detail</h2>${wellnessEvidence(featuredPatterns[1],true)}</section>`;
 }
 
 function printJourneySummary() {
@@ -1051,14 +1056,14 @@ function renderPrint() {
         <section class="panel paper-featured">${subscriptionEvidence(false)}</section>
       </div>
       <div class="paper-column evidence-column">
-        <section class="panel paper-featured"><h2>Mental wellness examples</h2>${wellnessJourneyComparison(false)}</section>
+        <section class="panel paper-featured"><h2>Mental wellness gains</h2>${wellnessJourneyComparison(false)}</section>
       </div>
       <div class="paper-column evidence-column">
-        <section class="panel paper-featured">${wellnessEvidence(featuredPatterns[1],false)}</section>
-      </div>
-      <div class="paper-column evidence-column">
-        <section class="panel paper-featured">${wellnessEvidence(featuredPatterns[0],false)}</section>
+        <section class="panel paper-featured">${wellnessEvidence(featuredPatterns[0],false,true)}</section>
         <section class="panel">${productImplications()}</section>
+      </div>
+      <div class="paper-column evidence-column">
+        <section class="panel paper-featured"><h2>Where grounding lost detail</h2>${wellnessEvidence(featuredPatterns[1],false)}</section>
       </div>
     </div>
   </section>
