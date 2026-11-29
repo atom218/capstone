@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A research poster comparing grounded and baseline synthetic-user interviews across four products.">
-<title>Where grounding helps | Research poster</title>
-<style>:root{--ink:#16313d;--muted:#526a73;--line:#cddbdc;--paper:#f4f8f7;--white:#fff;--claude:#076b62;--gpt:#60458e;--negative:#9b4928;--accent:#e5f3ed;--baseline:#f3e7d6;--serif:Georgia,serif;font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--paper)}
+<title>Behaviorally Grounded Synthetic Personas for Early Product Testing</title>
+<style>:root{--brand-deep:#24063c;--brand-purple:#7500c0;--brand-bright:#a100ff;--brand-tint:#f4e9fc;--ink:#16313d;--muted:#526a73;--line:#cddbdc;--paper:#f4f8f7;--white:#fff;--claude:#076b62;--gpt:#60458e;--negative:#9b4928;--accent:#e5f3ed;--baseline:#f3e7d6;--serif:Georgia,serif;font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}h1{font:700 clamp(2rem,4.5vw,4.65rem)/1.04 var(--serif);letter-spacing:-.042em}h2{font-size:clamp(1.35rem,2.3vw,1.9rem);letter-spacing:-.035em}h3{font-size:1.12rem}a{color:var(--claude);text-underline-offset:.18em}button,select{font:inherit;color:inherit}button,summary{cursor:pointer}[hidden]{display:none!important}:focus-visible{outline:3px solid #195eaf;outline-offset:4px}
 .masthead{background:#fff;border-bottom:1px solid var(--line)}.head-inner{max-width:1440px;padding:0 clamp(1rem,4vw,4rem);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1rem}.masthead .head-inner:first-child{min-height:4.1rem}.brand{font-size:1.05rem;font-weight:750}.brand small{font-size:.82rem;font-weight:550;color:var(--muted);margin-left:.85rem}.button{border:1px solid #8ba9a8;border-radius:.45rem;background:white;font-weight:650;padding:.42rem .8rem;white-space:nowrap}.button:hover{background:var(--accent)}.tabs{justify-content:flex-start;gap:1.75rem}.tabs a{text-decoration:none;color:var(--muted);font-weight:650;padding:.65rem 0 .58rem;border-bottom:3px solid transparent}.tabs a[aria-current=page]{color:var(--claude);border-bottom-color:var(--claude)}
 .shell{max-width:1440px;margin:auto;padding:clamp(1rem,4vw,3.4rem) clamp(1rem,4vw,4rem) 1rem}.hero{color:#fff;background:#163944;border-radius:.8rem;padding:clamp(1.4rem,4.2vw,3.6rem);display:grid;gap:1rem}.hero h1{max-width:21ch}.hero p{max-width:67ch;color:#e4f1f1;font-size:clamp(1rem,1.8vw,1.3rem)}.scope-line{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;color:#d1e8e6;font-size:.94rem}.scope-line b{color:white}.finding-grid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:1rem;margin:1rem 0}.finding{padding:1.05rem 1.25rem;border:1px solid var(--line);border-radius:.65rem;background:white}.finding span{font-size:.85rem;color:var(--muted);font-weight:650}.finding strong{display:block;margin:.12rem 0;font-size:clamp(1.5rem,3vw,2.65rem);letter-spacing:-.055em;line-height:1.12}.finding p{font-size:.92rem;color:var(--muted)}.claude{--judge:var(--claude)}.gpt{--judge:var(--gpt)}.finding .judge-val,.judge-name{color:var(--judge)}
@@ -314,11 +314,35 @@
   .paper-featured .pair-context.has-transitions .cue-delivery{align-self:start}
   .paper-featured .score-table td,.paper-featured .score-table th{font-size:.68rem}
 }
+
+.finance-readout{margin:.5rem 0;padding:.46rem .65rem;background:var(--brand-tint);color:var(--ink);border-left:.17rem solid var(--brand-purple);border-radius:.2rem}
+.qualitative-finance{margin-bottom:1.4rem}
+.supporting-comparison{margin:1rem 0}
+.supporting-comparison>summary{font-weight:720;color:var(--brand-purple)}
+#dashboard-wellness{margin-top:1rem}
+@media screen{
+  .masthead .brand,.tabs a[aria-current=page]{color:var(--brand-purple)}
+  .tabs a[aria-current=page]{border-bottom-color:var(--brand-purple)}
+  .shell .hero{background:var(--brand-deep);border-top:.22rem solid var(--brand-bright)}
+  .shell .hero h1{max-width:24ch}
+  .shell .hero p,.shell .scope-line{color:#f5edfc}
+}
+@media print{
+  .print-sheet .hero{background:var(--brand-deep);border-top:.18rem solid var(--brand-bright)}
+  .print-sheet .hero .poster-study-name{color:#ead8ff}
+  .print-sheet .hero p{color:#f5edfc}
+  .print-sheet h1{font-size:2.08rem;letter-spacing:-.025em}
+  .paper-section-head{background:var(--brand-tint);border-left:.16rem solid var(--brand-purple)}
+  .paper-section-head h2,.paper-distribution h2,.paper-column h2,.paper-column .supporting-heading{color:#3d115e}
+  .paper-quantitative .finance-readout{font-size:.72rem;line-height:1.2}
+  .paper-quantitative .supporting-heading{margin:.37rem 0 .14rem}
+  .paper-qualitative .paper-columns{grid-template-columns:1.12fr 1.05fr 1.02fr 1fr}
+}
 </style>
 </head>
 <body>
 <header class="masthead no-print">
-  <div class="head-inner"><div class="brand">Where grounding helps <small>Northwestern × Accenture</small></div><button class="button" id="print-poster">Print poster</button></div>
+  <div class="head-inner"><div class="brand">Early product testing <small>Accenture × Northwestern</small></div><button class="button" id="print-poster">Print poster</button></div>
   <nav class="head-inner tabs" aria-label="Research views"><a href="#results">Quantitative findings</a><a href="#journeys">Qualitative findings</a><a href="#evidence">Answer pairs</a><a href="#contributions">Contributions</a><a href="#study-methods">Study methods</a></nav>
 </header>
 <main class="shell no-print">
@@ -333,7 +357,11 @@
       <details class="details"><summary>Methods and coverage</summary><div id="methods"></div></details>
     </section>
     <section class="panel result-grid" aria-label="Four-product score grid"><div id="dashboard-score-grid"></div></section>
-    <section class="panel" id="dashboard-wellness"></section>
+    <section class="panel" id="dashboard-cash-flow"></section>
+    <details class="panel supporting-comparison">
+      <summary>Supporting comparison · Mental wellness</summary>
+      <div id="dashboard-wellness"></div>
+    </details>
     <section class="panel" id="dashboard-study-design"></section>
     <details class="panel cue-format-panel">
       <summary>Supporting comparison · Brief vs. detailed grounding</summary>
@@ -342,7 +370,7 @@
     <p class="results-next"><a href="#journeys">See the qualitative findings</a></p>
   </section>
   <section id="journeys" class="view" aria-labelledby="journeys-title" hidden>
-    <div class="intro"><h1 id="journeys-title">Qualitative findings</h1><p>The strongest examples show what grounding added to subscription renewal and mental wellness answers, and which criteria improved. Each comparison uses the same question, product, persona and biography.</p></div>
+    <div class="intro"><h1 id="journeys-title">Qualitative findings</h1><p>Cash flow planning leads the examples of what grounding added. Subscription management and mental wellness show how the differences varied across products. Each comparison uses the same question, product, persona and biography.</p></div>
     <section class="panel" id="dashboard-signals"></section>
     <section class="panel" id="dashboard-journey-patterns"></section>
     <section class="panel" id="dashboard-implications"></section>
@@ -376,7 +404,8 @@
 
 const data = JSON.parse(document.querySelector('#poster-data').textContent);
 const methodData = JSON.parse(document.querySelector('#poster-method-data').textContent);
-const products = Object.entries(data.products);
+const products = ['cash-flow-planning','subscription-management','mental-wellness','sexual-health']
+  .map(id => [id,data.products[id]]);
 const judges = [['C', 'Claude', 'claude'], ['G', 'GPT', 'gpt']];
 const criteria = [['consequence', 'User consequence'], ['specificity', 'Specificity'], ['insight', 'Product insight']];
 const people = {filomena:'Filomena Nguyen', amelia:'Amelia Gentry', carolina:'Carolina Weatherspoon', steven:'Steven Mendez', victoria:'Victoria Oliver'};
@@ -418,9 +447,9 @@ const wellnessRows = data.runs.filter(r => r.product === 'mental-wellness');
 const sharedPeople = Object.keys(people).filter(p => judges.every(([j]) => stats(wellnessRows.filter(r => r.person===p),j,'consequence').delta>0)).length;
 const sharedCues = Object.keys(cueNames).filter(c => judges.every(([j]) => stats(wellnessRows.filter(r => r.cue===c),j,'consequence').delta>0)).length;
 
-const researchHeadline = 'Mental wellness had the largest mean gains in user consequence';
-const wellnessGains = judges.map(([judge,name]) => `with ${name} (${signed(stats(wellnessRows,judge,'consequence').delta)})`);
-const researchSummary = `On average, grounded wellness answers scored higher than their matched baselines ${wellnessGains.join(' and ')} on the 0–3 scale. In one check-in, the grounded answer asked how the app would use the information before sharing more.`;
+const cashFlowRows = data.runs.filter(r => r.product === 'cash-flow-planning');
+const researchHeadline = 'Behaviorally Grounded Synthetic Personas for Early Product Testing';
+const researchSummary = '<strong>Cash flow planning.</strong> Both judges gave grounded answers higher mean scores on specificity, product insight and user consequence. The answer pairs show how a planner could help people decide how much cash to reserve and what to do when it runs short.';
 
 function hero(headingId) {
   return `<h1 id="${headingId}">${researchHeadline}</h1>
@@ -514,6 +543,14 @@ function pairComparison(item) {
 }
 
 const featuredChanges = {
+  'steven_C2_cashflow_coarse_short_demographics#0': [
+    ['Added','A concrete choice between reserves and reinvestment. The answer ties that choice to payroll, bills and whether the forecast handles seasonal dips or surprise costs.'],
+    ['This pair','User consequence rose from 1 to 2 with Claude and from 1 to 3 with GPT. Product insight rose from 2 to 3 with both.'],
+  ],
+  'carolina_C2_cashflow_fine_short_demographics#6': [
+    ['Added at this question','The user would go back to a spreadsheet if the planner could not help weigh moving money, adjusting expenses or chasing a payment. The baseline had already discussed shortfall options earlier.'],
+    ['This pair','Specificity, product insight and user consequence all rose from 2 to 3 with both judges.'],
+  ],
   'victoria_C2_sub_fine_full#1': [
     ['Added','A way to request a refund for a charge that already went through. The baseline focuses on assessing value and mentions cancellation elsewhere in the interview.'],
     ['This pair','Specificity, insight and user consequence all rose from 2 to 3 with both judges.'],
@@ -789,15 +826,37 @@ function cueAverage(product, cue, j, c) {
 }
 
 function gridSection() {
-  const [lower,tied,higher,mixed] = agreeCount(wellnessRows);
   const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
-  return `<h2>Where scores improved across the four products</h2><p>Both judges gave higher mean consequence scores in all four products in the pooled sample. Each cell shows the change and baseline → grounded means. Values are rounded independently.</p>${resultGrid()}${wellnessDistributionReadout()}
-  <div class="reading-notes"><p><strong>Mental wellness:</strong> Both judges scored consequence higher in ${higher} of ${wellnessRows.length} interview comparisons, lower in ${lower}, and tied in ${tied}. Directions differed in ${mixed}, including cases where one judge tied.</p><p><strong>Subscriptions:</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
+  return `<h2>Where scores improved across the four products</h2><p>Both judges gave higher mean consequence scores in all four products in the pooled sample. Each cell shows the change and baseline → grounded means. Values are rounded independently.</p>${resultGrid()}
+  ${financeReadout()}
+  <div class="reading-notes"><p><strong>Subscriptions:</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
 }
 
-function wellnessGrid() {
-  return `<div class="table-scroll"><table class="study-grid wellness-grid">${gridHeader('Wellness question', ['Conseq.','Spec.','Insight'])}<tbody>${data.questions['mental-wellness'].map(({q,label,phase})=>
-  `<tr><th scope="row">Q${q} · ${esc(label)}<small>${phase==='screen'?'Screen shown':'Topic only'}</small></th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(wellnessRows,j,c,[q]))).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
+function questionGrid(product, rows, questions, className) {
+  const selected = data.questions[product].filter(({q})=>questions.includes(q));
+  return `<div class="table-scroll"><table class="study-grid ${className}">${gridHeader('Question', ['Conseq.','Spec.','Insight'])}<tbody>${selected.map(({q,label,phase})=>
+  `<tr><th scope="row">Q${q} · ${esc(label)}<small>${phase==='screen'?'Screen shown':'Topic only'}</small></th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(rows,j,c,[q]))).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function financeReadout() {
+  const numbers = judges.map(([j,label,cls]) => {
+    const gains = criteria.map(([c]) => signed(stats(cashFlowRows,j,c).delta)).join(' / ');
+    return `<b class="judge-name ${cls}">${label}</b> ${gains}`;
+  });
+  const decisionGains = judges.map(([j,label,cls])=>`<b class="judge-name ${cls}">${label}</b> ${signed(turnStats(cashFlowRows,j,'consequence',[1]).delta)}`);
+  return `<div class="finance-readout"><p><strong>Cash flow planning</strong> · ${cashFlowRows.length*allQuestions.length} matched answer comparisons per judge. Mean changes in user consequence / specificity / product insight were ${numbers.join(' and ')}.</p><p><strong>Clearest cash flow gain.</strong> On what decision the planner should support (Q1), user consequence rose ${decisionGains.join(' and ')} across ${cashFlowRows.length} matches.</p></div>`;
+}
+
+function cashFlowQuestionResults() {
+  return `<h2>Cash flow decisions by question</h2><p>Two illustrated questions · 120 matched comparisons per question across all eight configurations.</p>
+    ${questionGrid('cash-flow-planning',cashFlowRows,[1,7],'finance-grid')}`;
+}
+
+function posterQuestionResults() {
+  return `${cashFlowQuestionResults()}
+    <h3 class="supporting-heading">Supporting comparison · Mental wellness</h3>
+    <p>All seven questions · 104 comparisons per question. Wellness had the largest pooled user-consequence gain.</p>
+    ${questionGrid('mental-wellness',wellnessRows,allQuestions,'wellness-grid')}`;
 }
 
 function wellnessDistributionReadout() {
@@ -811,6 +870,7 @@ function wellnessDistributionReadout() {
 }
 
 function wellnessSection() {
+  const [lower,tied,higher,mixed] = agreeCount(wellnessRows);
   const c2 = judges.map(([j])=>cueAverage('mental-wellness','C2 fine',j,'consequence'));
   const topic = data.questions['mental-wellness'].filter(q=>q.phase==='topic').map(q=>q.q);
   const screen = data.questions['mental-wellness'].filter(q=>q.phase==='screen').map(q=>q.q);
@@ -820,13 +880,16 @@ function wellnessSection() {
   };
   const shared = Object.keys(people).flatMap(p=>Object.keys(cueNames).map(cue=>wellnessRows.filter(r=>r.person===p&&r.cue===cue)))
     .filter(rows=>judges.every(([j])=>stats(rows,j,'consequence').delta>0)).length;
-  return `<h2>Mental wellness scores by question</h2><p>Mental wellness · all eight configurations · 104 matched comparisons per question.</p>${wellnessGrid()}
-  <div class="reading-notes"><p>Mean consequence rose under both judges for ${sharedPeople}/5 personas and ${sharedCues}/8 configurations when averaged separately, and for ${shared}/40 individual persona × configuration combinations.</p><p><strong>C2 detailed</strong> had the largest average consequence gain across the seven wellness questions (${signed(c2[0])} Claude, ${signed(c2[1])} GPT).</p><p>Across configurations, consequence changes averaged ${signed(turnStats(wellnessRows,'C','consequence',topic).delta)} Claude and ${signed(turnStats(wellnessRows,'G','consequence',topic).delta)} GPT on the four topic-only questions. On the three screen questions they averaged ${signed(turnStats(wellnessRows,'C','consequence',screen).delta)} and ${signed(turnStats(wellnessRows,'G','consequence',screen).delta,3)}, respectively. GPT baseline consequence was 3 in ${ceilingShare(screen)}% of screen comparisons and ${ceilingShare(topic)}% of topic-only comparisons. The question wording and order also differed.</p></div>`;
+  return `<h2>Mental wellness scores by question</h2><p>Mental wellness · all eight configurations · 104 matched comparisons per question.</p>${questionGrid('mental-wellness',wellnessRows,allQuestions,'wellness-grid')}
+  ${wellnessDistributionReadout()}
+  <div class="reading-notes"><p>Mental wellness had the largest pooled consequence gain. Both judges scored it higher in ${higher} of ${wellnessRows.length} interview comparisons, lower in ${lower}, and tied in ${tied}. Directions differed in ${mixed}, including cases where one judge tied.</p><p>Mean consequence rose under both judges for ${sharedPeople}/5 personas and ${sharedCues}/8 configurations when averaged separately, and for ${shared}/40 individual persona × configuration combinations.</p><p><strong>C2 detailed</strong> had the largest average consequence gain across the seven wellness questions (${signed(c2[0])} Claude, ${signed(c2[1])} GPT).</p><p>Across configurations, consequence changes averaged ${signed(turnStats(wellnessRows,'C','consequence',topic).delta)} Claude and ${signed(turnStats(wellnessRows,'G','consequence',topic).delta)} GPT on the four topic-only questions. On the three screen questions they averaged ${signed(turnStats(wellnessRows,'C','consequence',screen).delta)} and ${signed(turnStats(wellnessRows,'G','consequence',screen).delta,3)}, respectively. GPT baseline consequence was 3 in ${ceilingShare(screen)}% of screen comparisons and ${ceilingShare(topic)}% of topic-only comparisons. The question wording and order also differed.</p></div>`;
 }
 
 const featuredPatterns = patterns.slice(1,3);
 const wellnessContrast = {p:'mental-wellness', q:7, cue:'C3 coarse', c:'consequence', proof:'victoria_C3_wellness_coarse_short_behavioral#6'};
 const otherPatterns = patterns.slice(3);
+const cashDecisionExample = patterns.find(({p,q})=>p==='cash-flow-planning'&&q===1);
+const cashAdoptionExample = 'carolina_C2_cashflow_fine_short_demographics#6';
 const subscriptionExample = 'victoria_C2_sub_fine_full#1';
 const curveLegend = 'Curves show source journey sentiment (−3 to +3). The orange dot marks the question. Recorded prompt states are labeled separately.';
 
@@ -912,6 +975,15 @@ function wellnessJourneyComparison(interactive) {
   </article>`;
 }
 
+function cashFlowEvidence(interactive) {
+  return `<h2>Cash flow planning</h2>
+    ${featuredPair(data.cases[caseIndex[cashDecisionExample.proof]-1],cashDecisionExample,interactive,true)}`;
+}
+
+function cashFlowAdoptionEvidence(interactive) {
+  return featuredPair(data.cases[caseIndex[cashAdoptionExample]-1],null,interactive,true);
+}
+
 function subscriptionEvidence(interactive) {
   return `<h2>Subscription renewal</h2>
     ${featuredPair(data.cases[caseIndex[subscriptionExample]-1],null,interactive,true)}`;
@@ -925,10 +997,11 @@ const evidenceLegend = `${curveLegend} Green highlights grounded wording. Tan hi
 
 function qualitativeFindings() {
   return `<p class="pair-legend">${evidenceLegend}</p>
+    <section class="qualitative-finance"><div class="featured-columns"><div>${cashFlowEvidence(true)}</div><div>${cashFlowAdoptionEvidence(true)}</div></div></section>
     <section class="qualitative-subscription">${subscriptionEvidence(true)}</section>
     <section class="qualitative-wellness"><h2>Where grounding helped in mental wellness</h2>
-      <div class="featured-columns"><div>${wellnessJourneyComparison(true)}</div>
-        <div>${wellnessEvidence(featuredPatterns[0],true,true)}</div></div>
+      <div class="featured-columns"><div>${wellnessEvidence(featuredPatterns[0],true,true)}</div>
+        <div>${wellnessJourneyComparison(true)}</div></div>
     </section>
     <section class="qualitative-counterexample"><h2>Where grounding lost detail</h2>${wellnessEvidence(featuredPatterns[1],true)}</section>`;
 }
@@ -1032,38 +1105,41 @@ function printMethods() {
     <p><strong>Specificity.</strong> How precisely the answer identifies a product need, feature, benefit or problem.<br>
     <strong>Product insight.</strong> What the team could investigate, preserve or change based on the answer.<br>
     <strong>User consequence.</strong> How the product point affects any relevant user or account, including other users and shared accounts.</p>
-    ${robustnessSummary()}
+    <p><strong>Profile check.</strong> GPT’s cash flow consequence gain became ${signed(stats(fullBios(cashFlowRows),'G','consequence').delta,3)} in full biographies. Wellness stayed positive in that subset for both judges, and Claude’s larger gains there were in subscriptions and sexual health.</p>
     <p><strong>Human overlap.</strong> 55 subscription comparisons, one persona and one biography. Mean consequence change: human ${signed(h.delta.H.consequence,3)}, Claude ${signed(h.delta.C.consequence,3)}, GPT ${signed(h.delta.G.consequence,3)} on those same pairs. Median human change: 0.</p>`;
 }
 
-function productImplications() {
-  return `<h2>Product implications</h2><p>Test whether explaining how check-in information will be used makes people more willing to share. For quick activities, preserve the details that help users choose between options.</p><p class="paper-fine">These are hypotheses from synthetic feedback. The study measured rubric scores on answers, and human testing would establish how people respond.</p>`;
+function productImplications({includeWellness=true}={}) {
+  return `<h2>What to test next</h2><p>Test whether separating reserves from cash available to reinvest helps owners decide what they can spend. When cash runs short, test whether comparing options helps them choose an action.</p>
+    <p><strong>Detail to preserve.</strong> In another cash flow answer, grounding dropped the option to set alert thresholds. Both judges scored specificity 3 → 2 for that pair.</p>
+    ${includeWellness?'<p>For wellness, test whether explaining how check-in information is used makes people more willing to share. Preserve the details that help users choose a quick activity.</p>':''}
+    <p class="paper-fine">These are hypotheses from synthetic interviews. The study measured rubric scores on answers.</p>`;
 }
 
 function renderPrint() {
-  $('print-sheet').innerHTML = `<div class="hero"><p class="poster-study-name">Northwestern × Accenture Capstone · Behavioral grounding in synthetic interviews</p><h1 id="poster-title">${researchHeadline}</h1><p>${researchSummary}</p></div>
+  $('print-sheet').innerHTML = `<div class="hero"><p class="poster-study-name">Accenture × Northwestern University · Capstone research</p><h1 id="poster-title">${researchHeadline}</h1><p>${researchSummary}</p></div>
   <section class="panel paper-distribution"><div class="paper-distribution-head"><h2>Quantitative findings across four products</h2><p>${distributionCaption('consequence',0)}</p></div>
     ${pairedDistribution(products,data.runs,'consequence',allQuestions)}${overallDistributionNote()}</section>
   <div class="paper-columns paper-quantitative">
     <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${wellnessSection()}</section></div>
+    <div class="paper-column results-column"><section class="panel">${posterQuestionResults()}</section></div>
     <div class="paper-column results-column"><section class="panel">${printMethods()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
   </div>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
-    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} The Q3 and Q4 patterns were selected after inspecting 672 descriptive contrasts per judge.</p></div>
+    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} Selected examples illustrate specific gains. Question-level patterns were explored across 672 descriptive contrasts per judge.</p></div>
     <div class="paper-columns">
+      <div class="paper-column evidence-column">
+        <section class="panel paper-featured">${cashFlowEvidence(false)}</section>
+      </div>
+      <div class="paper-column evidence-column">
+        <section class="panel paper-featured">${cashFlowAdoptionEvidence(false)}</section>
+        <section class="panel">${productImplications({includeWellness:false})}</section>
+      </div>
       <div class="paper-column evidence-column">
         <section class="panel paper-featured">${subscriptionEvidence(false)}</section>
       </div>
       <div class="paper-column evidence-column">
-        <section class="panel paper-featured"><h2>Mental wellness gains</h2>${wellnessJourneyComparison(false)}</section>
-      </div>
-      <div class="paper-column evidence-column">
-        <section class="panel paper-featured">${wellnessEvidence(featuredPatterns[0],false,true)}</section>
-        <section class="panel">${productImplications()}</section>
-      </div>
-      <div class="paper-column evidence-column">
-        <section class="panel paper-featured"><h2>Where grounding lost detail</h2>${wellnessEvidence(featuredPatterns[1],false)}</section>
+        <section class="panel paper-featured"><h2>Across products · Mental wellness</h2>${wellnessEvidence(featuredPatterns[0],false,true)}</section>
       </div>
     </div>
   </section>
@@ -1107,6 +1183,7 @@ $('dashboard-signals').innerHTML = qualitativeFindings();
 $('dashboard-journey-patterns').innerHTML = signalSection(true);
 $('dashboard-implications').innerHTML = productImplications();
 $('dashboard-cue-format').innerHTML = cueFormatSection()+cueFormatMatches();
+$('dashboard-cash-flow').innerHTML = cashFlowQuestionResults();
 $('dashboard-wellness').innerHTML = wellnessSection();
 $('journey-method').innerHTML = journeyMethod();
 $('journey-filters').innerHTML = `<label class="select-label">Product<select id="atlas-product">${products.map(([p,n])=>`<option value="${p}">${n}</option>`).join('')}</select></label><label class="select-label">Criterion<select id="atlas-criterion">${criteria.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label><label class="select-label">Show rows by<select id="atlas-group"><option value="question">Question</option><option value="phase">Prompt type</option></select></label><label class="select-label">Included profiles<select id="atlas-cohort"><option value="all">All complete matches</option><option value="full">Full biographies only</option><option value="common">Four fully covered personas</option></select></label>`;
