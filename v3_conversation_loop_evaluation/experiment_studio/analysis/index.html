@@ -225,6 +225,51 @@
   .paper-quantitative .study-grid thead th{font-size:.62rem}
   .paper-quantitative .score-grid td small{font-size:.56rem;white-space:nowrap}
 }
+.cue-format-panel{margin:1rem 0}
+.cue-format-explainer,.cue-format-readout{color:var(--muted)}
+.cue-format-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.05rem;margin:.65rem 0}
+.cue-format-table{width:100%;table-layout:fixed}
+.cue-format-table caption{text-align:left;font-weight:760;margin-bottom:.2rem}
+.cue-format-table th,.cue-format-table td{padding:.31rem .32rem;font-size:.88rem;line-height:1.2}
+.cue-format-table th:nth-last-child(-n+2),.cue-format-table .cue-format-number{text-align:right;white-space:nowrap}
+.cue-format-product{width:32%}
+.cue-format-value{width:16%}
+.cue-format-track,.cue-format-scale{position:relative;margin:0 1.1em}
+.cue-format-track{height:1.2em;background:linear-gradient(transparent 47%,var(--line) 47%,var(--line) 53%,transparent 53%)}
+.cue-format-zero{position:absolute;top:-.2em;bottom:-.2em;border-left:1px solid #5f797c}
+.cue-format-symbol{display:inline-block;width:.56em;height:.56em;margin-right:.26em;background:#128472;border:1px solid #126b60;border-radius:50%;vertical-align:.08em}
+.cue-format-symbol.detailed{background:white;border:1.5px solid #254959;border-radius:0;transform:rotate(45deg)}
+.cue-format-dot{position:absolute;top:27%;transform:translate(-50%,-50%);margin:0}
+.cue-format-dot.detailed{top:73%;transform:translate(-50%,-50%) rotate(45deg)}
+.cue-format-number{font-variant-numeric:tabular-nums;font-weight:700}
+.cue-format-table tfoot td{border-bottom:0;padding:.1rem .32rem}
+.cue-format-scale{height:1.25em;color:var(--muted);font-size:.8em}
+.cue-format-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.cue-format-readout{font-size:.85rem}
+@media screen and (max-width:800px){.cue-format-panels{grid-template-columns:1fr}}
+@media screen and (max-width:470px){
+  .cue-format-table th,.cue-format-table td{font-size:.76rem;padding-inline:.17rem}
+  .cue-format-track,.cue-format-scale{margin-inline:.75em}
+  .cue-format-product{width:29%}
+  .cue-format-value{width:17%}
+}
+@media print{
+  .paper-quant-context{grid-column:3 / span 2;display:grid;grid-template-columns:.77fr .86fr;gap:.22rem;align-items:start}
+  .paper-cue-format{grid-column:1/-1;padding:.22rem .32rem;border-radius:.27rem;break-inside:avoid}
+  .paper-cue-format h2{font-size:.9rem;margin-bottom:.04rem}
+  .paper-cue-format .cue-format-explainer,.paper-cue-format .cue-format-readout{font-size:.57rem;line-height:1.15}
+  .paper-cue-format .cue-format-panels{gap:.32rem;margin:.1rem 0}
+  .paper-cue-format .cue-format-table th,.paper-cue-format .cue-format-table td{font-size:.52rem;padding:.065rem .1rem;line-height:1.08}
+  .paper-cue-format .cue-format-table caption{font-size:.61rem;margin-bottom:.05rem}
+  .paper-cue-format .cue-format-table tfoot td{padding:.045rem .1rem}
+  .paper-cue-format .cue-format-track{height:1.02em}
+  .paper-cue-format .cue-format-track,.paper-cue-format .cue-format-scale{margin-inline:.95em}
+  .paper-cue-format .cue-format-product{width:32%}
+  .paper-cue-format .cue-format-value{width:17%}
+  .paper-quant-context .study-flow>div{padding-block:.16rem}
+  .paper-quant-context .study-question{display:none}
+  .print-sheet{gap:.3rem}
+}
 </style>
 </head>
 <body>
@@ -244,6 +289,7 @@
       <details class="details"><summary>Methods and coverage</summary><div id="methods"></div></details>
     </section>
     <section class="panel result-grid" aria-label="Four-product score grid"><div id="dashboard-score-grid"></div></section>
+    <section class="panel cue-format-panel" id="dashboard-cue-format"></section>
     <section class="panel" id="dashboard-wellness"></section>
     <section class="panel" id="dashboard-study-design"></section>
     <p class="results-next"><a href="#journeys">See the qualitative findings</a></p>
@@ -513,6 +559,44 @@ function overallDistributionNote() {
   });
   const n = (data.runs.length*allQuestions.length).toLocaleString('en-US');
   return `<div class="distribution-note"><strong>All four products</strong><span>${n} matched answers per judge · user consequence</span>${labels.join('')}</div>`;
+}
+
+function cueFormatSection() {
+  const formats = [['coarse','Brief','brief'],['fine','Detailed','detailed']];
+  const comparisons = judges.map(([judge,name,cls])=>({
+    judge, name, cls,
+    rows: products.map(([key,product])=>{
+      const matches = data.runs.filter(r=>r.product===key);
+      const scores = formats.map(([format])=>stats(matches.filter(r=>r.cue.endsWith(format)),judge,'consequence'));
+      return {key,product,scores};
+    }),
+  }));
+  const deltas = comparisons.flatMap(({rows})=>rows.flatMap(({scores})=>scores.map(s=>s.delta)));
+  const low = Math.min(-.05,Math.floor(Math.min(...deltas)*20)/20);
+  const high = Math.max(.25,Math.ceil(Math.max(...deltas)*20)/20);
+  const x = delta => 100*(delta-low)/(high-low);
+  const ticks = [low,0,high];
+
+  return `<h2>Brief vs. detailed grounding by product</h2>
+    <p class="cue-format-explainer">Mean user consequence change on the 0–3 rubric. Both formats use the same matched text-only baseline at zero and cover all four journeys.</p>
+    <div class="cue-format-panels">${comparisons.map(({judge,name,cls,rows})=>`
+      <table class="cue-format-table" data-judge="${judge}">
+        <caption class="judge-name ${cls}">${name}</caption>
+        <colgroup><col class="cue-format-product"><col class="cue-format-plot"><col span="2" class="cue-format-value"></colgroup>
+        <thead><tr><th scope="col">Product</th><th scope="col">Change from baseline</th>
+          ${formats.map(([,label,style])=>`<th scope="col"><span class="cue-format-symbol ${style}" aria-hidden="true"></span>${label}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(({key,product,scores})=>`
+          <tr data-product="${key}" title="${product}. Matched baseline ${scores[0].baseline.toFixed(2)}. ${scores[0].n} interview comparisons per format.">
+            <th scope="row">${product}</th>
+            <td><div class="cue-format-track" aria-hidden="true">
+              <span class="cue-format-zero" style="left:${x(0)}%"></span>
+              ${scores.map((s,i)=>`<span class="cue-format-symbol cue-format-dot ${formats[i][2]}" style="left:${x(s.delta)}%"></span>`).join('')}
+            </div></td>
+            ${scores.map((s,i)=>`<td class="cue-format-number" data-format="${formats[i][0]}" title="Baseline ${s.baseline.toFixed(2)} · grounded ${s.grounded.toFixed(2)}">${signedAtPrecision(s.delta)}</td>`).join('')}
+          </tr>`).join('')}</tbody>
+        <tfoot><tr><td></td><td><div class="cue-format-scale" aria-hidden="true">${ticks.map(v=>`<span style="left:${x(v)}%">${v===0?'0':signed(v)}</span>`).join('')}</div></td><td colspan="2"></td></tr></tfoot>
+      </table>`).join('')}</div>
+    <p class="cue-format-readout">GPT scored brief higher in cash flow and subscriptions. The direction held in full biographies and when leaving out any one persona.</p>`;
 }
 
 function transitionCounts(product, judge, criterion, questions) {
@@ -790,7 +874,7 @@ function checksSection() {
 }
 
 function studyDesign() {
-  return `<h2>Study design</h2><p>Does behavioral grounding in synthetic interviews improve feedback quality for particular criteria and product scenarios?</p>
+  return `<h2>Study design</h2><p class="study-question">Does behavioral grounding in synthetic interviews improve feedback quality for particular criteria and product scenarios?</p>
     <div class="study-flow"><div><b>5 personas × 4 products × 3 biographies</b><span>60 planned sets, 56 complete</span></div><div><b>1 text-only baseline per set</b><span>Same persona, product, biography and questions</span></div><div><b>8 grounded interviews per set</b><span>4 emotional journeys × brief or detailed cues</span></div><div><b>448 matched interview comparisons</b><span>7 questions per interview. Same 0–3 rubric for both judges.</span></div></div>
     <p><strong>Brief</strong> supplies an opening cue and broad rules. <strong>Detailed</strong> adds rules, the full trajectory and turn-specific cues.</p><p><strong>Specificity</strong> captures precise details. <strong>Consequence</strong> captures what the feedback means for a user. <strong>Insight</strong> captures a usable product implication.</p>
     <p class="paper-fine">The four incomplete sets were Filomena’s shorter biographies for wellness and subscriptions. Questions share an interview and the eight comparisons reuse one baseline. Study results are descriptive.</p>`;
@@ -807,8 +891,11 @@ function renderPrint() {
   <div class="paper-columns paper-quantitative">
     <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
     <div class="paper-column results-column"><section class="panel">${wellnessSection()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${studyDesign()}</section></div>
-    <div class="paper-column results-column"><section class="panel caveats">${checksSection()}</section></div>
+    <div class="paper-quant-context">
+      <div class="paper-column results-column"><section class="panel">${studyDesign()}</section></div>
+      <div class="paper-column results-column"><section class="panel caveats">${checksSection()}</section></div>
+      <section class="panel paper-cue-format">${cueFormatSection()}</section>
+    </div>
   </div>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
     <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend}</p></div>
@@ -869,6 +956,7 @@ $('dashboard-score-grid').innerHTML = gridSection()+`<details class="details"><s
 $('dashboard-signals').innerHTML = qualitativeFindings();
 $('dashboard-journey-patterns').innerHTML = signalSection(true);
 $('dashboard-implications').innerHTML = productImplications();
+$('dashboard-cue-format').innerHTML = cueFormatSection();
 $('dashboard-wellness').innerHTML = wellnessSection();
 $('journey-method').innerHTML = journeyMethod();
 $('journey-filters').innerHTML = `<label class="select-label">Product<select id="atlas-product">${products.map(([p,n])=>`<option value="${p}">${n}</option>`).join('')}</select></label><label class="select-label">Criterion<select id="atlas-criterion">${criteria.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label><label class="select-label">Show rows by<select id="atlas-group"><option value="question">Question</option><option value="phase">Prompt type</option></select></label><label class="select-label">Included profiles<select id="atlas-cohort"><option value="all">All complete matches</option><option value="full">Full biographies only</option><option value="common">Four fully covered personas</option></select></label>`;
