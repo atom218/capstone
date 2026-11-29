@@ -664,7 +664,7 @@ function cueFormatSection() {
           </tr>`).join('')}</tbody>
         <tfoot><tr><td></td><td><div class="cue-format-scale" aria-hidden="true">${ticks.map(v=>`<span style="left:${x(v)}%">${v===0?'0':signed(v)}</span>`).join('')}</div></td><td colspan="2"></td></tr></tfoot>
       </table>`).join('')}</div>
-    <p class="cue-format-readout">The mean gaps were small and the direction varied by product and judge.</p>`;
+    <p class="cue-format-readout">Mean gaps were small and varied by product and judge. Cue content and timing both differed.</p>`;
 }
 
 function cueFormatMatches() {
@@ -1020,12 +1020,14 @@ function methodsSupplement() {
 function printMethods() {
   const h = methodData.human;
   return `<h2>Study design and limits</h2>
-    <p><strong>5 personas × 4 products × 3 biographies.</strong> 56 of 60 sets complete. Each set has one baseline without journey cues and eight grounded interviews (four journeys × brief or detailed). Both arms saw the same seven prompts and three screens.</p>
-    <p>448 interview comparisons yield 3,136 answer comparisons per judge. Seven answers share an interview and the eight conditions reuse each baseline. Each condition has one generation. Generation logs identify Azure GPT-4o for 486 of 504 interviews.</p>
-    <p>Claude (${methodData.judges[0]}) and GPT (${methodData.judges[1]}) used the ${methodData.rubricVersion} ordinal 0–3 rubric. Consequence scores an effect on any relevant user or account. Specificity scores precise, supported detail. Insight scores a usable product implication. Original judge requests were unavailable to verify blinding.</p>
+    <p><strong>5 personas × 4 products × 3 profile versions.</strong> Profiles were full, short with demographics, or work and habits only. 56 of 60 planned sets were complete. Each set matched one baseline without journey cues to eight grounded interviews (four journeys × two cue formats). Both arms saw the same seven prompts and three screens.</p>
+    <p>448 interview and 3,136 answer comparisons per judge. One generation per condition, seven answers per interview, and eight comparisons per baseline. Logs identify Azure GPT-4o for 486 of 504 interviews.</p>
+    <p><strong>Scoring.</strong> Claude (${methodData.judges[0]}) and GPT (${methodData.judges[1]}) rated each answer from 0 (no evidence of the criterion) to 3 (strongest evidence). Original requests were unavailable to verify blinding.</p>
+    <p><strong>Specificity.</strong> How precisely the answer identifies a product need, feature, benefit or problem.<br>
+    <strong>Product insight.</strong> What the team could investigate, preserve or change based on the answer.<br>
+    <strong>User consequence.</strong> How the product point affects any relevant user or account, including other users and shared accounts.</p>
     ${robustnessSummary()}
-    <p><strong>Human overlap.</strong> 55 subscription comparisons, one persona and one biography. Mean consequence change: human ${signed(h.delta.H.consequence,3)}, Claude ${signed(h.delta.C.consequence,3)}, GPT ${signed(h.delta.G.consequence,3)} on those same pairs. Median human change: 0.</p>
-    <p>Brief and detailed prompts differ in both content and cue timing.</p>`;
+    <p><strong>Human overlap.</strong> 55 subscription comparisons, one persona and one biography. Mean consequence change: human ${signed(h.delta.H.consequence,3)}, Claude ${signed(h.delta.C.consequence,3)}, GPT ${signed(h.delta.G.consequence,3)} on those same pairs. Median human change: 0.</p>`;
 }
 
 function productImplications() {
