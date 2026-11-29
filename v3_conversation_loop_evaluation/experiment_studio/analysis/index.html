@@ -270,6 +270,15 @@
   .paper-quant-context .study-question{display:none}
   .print-sheet{gap:.3rem}
 }
+.cue-format-panel>summary{font-weight:720;color:var(--claude)}
+#dashboard-cue-format{margin-top:1rem}
+.cue-format-matches caption{text-align:left;font-weight:760}
+.cue-format-matches td{text-align:right}
+.wellness-readout{margin:.5rem 0;padding:.46rem .65rem;color:var(--ink);background:#eef6f3;border-radius:.25rem}
+.change-note.change-loss{background:#faeadf;color:var(--ink)}
+@media print{
+  .paper-quantitative .wellness-readout{font-size:.66rem;margin:.16rem 0;padding:.16rem .24rem;line-height:1.18}
+}
 </style>
 </head>
 <body>
@@ -289,13 +298,16 @@
       <details class="details"><summary>Methods and coverage</summary><div id="methods"></div></details>
     </section>
     <section class="panel result-grid" aria-label="Four-product score grid"><div id="dashboard-score-grid"></div></section>
-    <section class="panel cue-format-panel" id="dashboard-cue-format"></section>
     <section class="panel" id="dashboard-wellness"></section>
     <section class="panel" id="dashboard-study-design"></section>
+    <details class="panel cue-format-panel">
+      <summary>Supporting comparison · Brief vs. detailed grounding</summary>
+      <div id="dashboard-cue-format"></div>
+    </details>
     <p class="results-next"><a href="#journeys">See the qualitative findings</a></p>
   </section>
   <section id="journeys" class="view" aria-labelledby="journeys-title" hidden>
-    <div class="intro"><h1 id="journeys-title">Qualitative findings</h1><p>See what changed in the subscription renewal and mental wellness answers. Each comparison uses the same question, product, persona and biography as its text-only baseline.</p></div>
+    <div class="intro"><h1 id="journeys-title">Qualitative findings</h1><p>These matched examples show what grounding added or lost in subscription renewal and mental wellness. Each comparison uses the same question, product, persona and biography.</p></div>
     <section class="panel" id="dashboard-signals"></section>
     <section class="panel" id="dashboard-journey-patterns"></section>
     <section class="panel" id="dashboard-implications"></section>
@@ -367,8 +379,8 @@ const wellnessRows = data.runs.filter(r => r.product === 'mental-wellness');
 const sharedPeople = Object.keys(people).filter(p => judges.every(([j]) => stats(wellnessRows.filter(r => r.person===p),j,'consequence').delta>0)).length;
 const sharedCues = Object.keys(cueNames).filter(c => judges.every(([j]) => stats(wellnessRows.filter(r => r.cue===c),j,'consequence').delta>0)).length;
 
-const researchHeadline = 'Grounding improved user consequence scores across all four products on average';
-const researchSummary = 'Most matched answers tied. The size of the gain varied by product and judge.';
+const researchHeadline = 'Most answers tied. Mental wellness had the largest average gains in user consequence.';
+const researchSummary = 'Grounding sometimes made a user decision clearer. The gains and losses varied by question and judge.';
 
 function hero(headingId) {
   return `<h1 id="${headingId}">${researchHeadline}</h1>
@@ -458,8 +470,23 @@ function pairComparison(item) {
     <div class="table-scroll">${scoreTable(item)}</div>`;
 }
 
+const featuredChanges = {
+  'victoria_C2_sub_fine_full#1': [
+    ['Added','A way to request a refund for a charge that already went through. The baseline focuses on assessing value and mentions cancellation elsewhere in the interview.'],
+  ],
+  'steven_C2_wellness_coarse_short_behavioral#3': [
+    ['Lost','When to choose A short pause or Room to reflect.'],
+    ['Added','A reason to set the phone aside during the break.'],
+  ],
+  'amelia_C2_wellness_fine_short_behavioral#2': [
+    ['Added','The user asks how the app would use the information before sharing more. She may skip the check-in if sharing will not help.'],
+  ],
+};
+
 function pairContent(item, pattern, options = {}) {
   const transition = transitionPanel(item);
+  const changes = featuredChanges[item.run] || [['What changed',item.change]];
+  const loss = changes[0][0]==='Lost';
   const question = `<div class="pair-question"><p><strong>Q${item.q} · ${esc(questionLabel(item.product,item.q))}</strong></p><p>${esc(item.question)}</p></div>`;
   return `<p class="case-meta">${data.products[item.product]} · ${people[item.person]} · ${cueNames[item.cue]} · Q${item.q}${options.showBio?` · ${bios[item.bio]}`:''}</p>
   ${transition?question:''}
@@ -469,7 +496,7 @@ function pairContent(item, pattern, options = {}) {
   </div>
   <div class="${pattern?'pair-summary':''}">
   ${pattern?patternScores(pattern):''}
-  <div class="change-note"><p><strong>What changed.</strong> ${esc(item.change)}</p>${options.showProductQuestion&&item.test?`<p><strong>Product question.</strong> ${esc(item.test)}</p>`:''}</div></div>
+  <div class="change-note${loss?' change-loss':''}">${changes.map(([label,description])=>`<p><strong>${label}.</strong> ${esc(description)}</p>`).join('')}${options.showProductQuestion&&item.test?`<p><strong>Product question.</strong> ${esc(item.test)}</p>`:''}</div></div>
   ${pairComparison(item)}`;
 }
 
@@ -558,7 +585,7 @@ function overallDistributionNote() {
     return `<span><b>${n}</b> ${stats.wins.toLocaleString('en-US')} higher · ${stats.ties.toLocaleString('en-US')} tied · ${stats.losses.toLocaleString('en-US')} lower</span>`;
   });
   const n = (data.runs.length*allQuestions.length).toLocaleString('en-US');
-  return `<div class="distribution-note"><strong>All four products</strong><span>${n} matched answers per judge · user consequence</span>${labels.join('')}</div>`;
+  return `<div class="distribution-note"><strong>All four products</strong><span>${n} answer comparisons per judge · user consequence</span>${labels.join('')}</div>`;
 }
 
 function cueFormatSection() {
@@ -577,7 +604,7 @@ function cueFormatSection() {
   const x = delta => 100*(delta-low)/(high-low);
   const ticks = [low,0,high];
 
-  return `<h2>Brief vs. detailed grounding by product</h2>
+  return `<h2>Supporting comparison · Brief vs. detailed</h2>
     <p class="cue-format-explainer">Mean user consequence change on the 0–3 rubric. Both formats use the same matched text-only baseline at zero and cover all four journeys.</p>
     <div class="cue-format-panels">${comparisons.map(({judge,name,cls,rows})=>`
       <table class="cue-format-table" data-judge="${judge}">
@@ -596,7 +623,29 @@ function cueFormatSection() {
           </tr>`).join('')}</tbody>
         <tfoot><tr><td></td><td><div class="cue-format-scale" aria-hidden="true">${ticks.map(v=>`<span style="left:${x(v)}%">${v===0?'0':signed(v)}</span>`).join('')}</div></td><td colspan="2"></td></tr></tfoot>
       </table>`).join('')}</div>
-    <p class="cue-format-readout">GPT scored brief higher in cash flow and subscriptions. The direction held in full biographies and when leaving out any one persona.</p>`;
+    <p class="cue-format-readout">The mean gaps were small and the direction varied by product and judge.</p>`;
+}
+
+function cueFormatMatches() {
+  const formats = new Map();
+  for(const run of data.runs) {
+    const [journey,format] = run.cue.split(' ');
+    const key = [run.product,run.person,run.bio,journey].join('/');
+    if(!formats.has(key)) formats.set(key,{});
+    formats.get(key)[format] = run;
+  }
+  const pairs = [...formats.values()];
+  return `<h3>Which format scored higher in matched interviews?</h3>
+    <p>Pairs share a product, persona, biography and journey. Positive mean differences favor brief grounding. Across products, the mean brief–detailed difference was ${judges.map(([j,name])=>`${signed(summarize(pairs.map(({coarse,fine})=>[fine.scores[j].consequence[1],coarse.scores[j].consequence[1]]),7).delta,3)} for ${name}`).join(' and ')}.</p>
+    <div class="cue-format-panels">${judges.map(([j,name,cls])=>`<div class="table-scroll"><table class="study-grid cue-format-matches">
+      <caption class="judge-name ${cls}">${name}</caption>
+      <thead><tr><th scope="col">Product</th><th scope="col">Brief higher</th><th scope="col">Tied</th><th scope="col">Detailed higher</th><th scope="col">Mean difference</th></tr></thead>
+      <tbody>${products.map(([p,product])=>{
+        const rows = pairs.filter(({coarse})=>coarse.product===p);
+        const stat = summarize(rows.map(({coarse,fine})=>[fine.scores[j].consequence[1],coarse.scores[j].consequence[1]]),7);
+        return `<tr data-product="${p}"><th scope="row">${product}<small>${stat.n} matches</small></th><td>${stat.wins}</td><td>${stat.ties}</td><td>${stat.losses}</td><td>${signed(stat.delta,3)}</td></tr>`;
+      }).join('')}</tbody>
+    </table></div>`).join('')}</div>`;
 }
 
 function transitionCounts(product, judge, criterion, questions) {
@@ -689,21 +738,26 @@ function cueAverage(product, cue, j, c) {
   return stats(data.runs.filter(r=>r.product===product&&r.cue===cue),j,c).delta;
 }
 
-function formatSplit() {
-  return judges.map(([j])=>['coarse','fine'].map(d=>stats(data.runs.filter(r=>r.cue.endsWith(d)),j,'consequence').delta));
-}
-
 function gridSection() {
   const [lower,tied,higher,mixed] = agreeCount(wellnessRows);
   const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
-  const [[cb,cd],[gb,gd]] = formatSplit();
-  return `<h2>Where scores improved across the four products</h2><p>Both judges scored user consequence higher on average in every product. Each cell shows the mean change and the baseline → grounded means on the 0–3 rubric.</p>${resultGrid()}
-  <div class="reading-notes"><p><strong>Mental wellness:</strong> Both judges scored consequence higher in ${higher} of ${wellnessRows.length} interview comparisons, lower in ${lower}, and tied in ${tied}. Directions differed in ${mixed}, including cases where one judge tied.</p><p><strong>Subscriptions:</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p><p><strong>Cue detail:</strong> Across products, mean consequence changes for brief vs detailed were ${signed(cb)} vs ${signed(cd)} under Claude and ${signed(gb)} vs ${signed(gd)} under GPT.</p></div>`;
+  return `<h2>Where scores improved across the four products</h2><p>Both judges gave higher average consequence scores in each product. Consequence captures what someone would do and why. Cells show mean change and baseline → grounded scores.</p>${resultGrid()}${wellnessDistributionReadout()}
+  <div class="reading-notes"><p><strong>Mental wellness:</strong> Both judges scored consequence higher in ${higher} of ${wellnessRows.length} interview comparisons, lower in ${lower}, and tied in ${tied}. Directions differed in ${mixed}, including cases where one judge tied.</p><p><strong>Subscriptions:</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
 }
 
 function wellnessGrid() {
   return `<div class="table-scroll"><table class="study-grid wellness-grid">${gridHeader('Wellness question', ['Conseq.','Spec.','Insight'])}<tbody>${data.questions['mental-wellness'].map(({q,label,phase})=>
   `<tr><th scope="row">Q${q} · ${esc(label)}<small>${phase==='screen'?'Screen shown':'Topic only'}</small></th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(wellnessRows,j,c,[q]))).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function wellnessDistributionReadout() {
+  const [claude,gpt] = judges.map(([j])=>answerScores(wellnessRows,j,'consequence',allQuestions));
+  const agreed = claude.filter(([b,g],i)=>g>b&&gpt[i][1]>gpt[i][0]).length;
+  const readout = judges.map(([j,name,cls])=>{
+    const {wins,losses,n} = turnStats(wellnessRows,j,'consequence',allQuestions);
+    return `<b class="judge-name ${cls}">${name}</b> ${Math.round(100*wins/n)}% higher, ${Math.round(100*losses/n)}% lower`;
+  }).join(' · ');
+  return `<p class="wellness-readout"><strong>Mental wellness consequence.</strong> ${readout}. Both scores rose in ${agreed} of ${claude.length} matched answer pairs.</p>`;
 }
 
 function wellnessSection() {
@@ -794,7 +848,7 @@ function wellnessJourneyComparison(interactive) {
     <p class="case-meta">Mental wellness · Victoria Oliver · short biography with work and habits · both cues brief</p>
     <div class="pair-question"><p><strong>Q7 · ${esc(questionLabel(c4.product,c4.q))}</strong></p><p>${esc(c4.question)}</p></div>
     <div class="journey-comparison-curves">${[c3,c4].map(e=>markedJourney(e.cue,e.q)).join('')}</div>
-    <div class="change-note"><p><strong>What changed.</strong> C3 names two ways the app could overstep: constant nudges and assuming it knows what is best for the user. C4 makes excessive data requests a reason to stop. GPT specificity rises with C3, and both judges score C4 higher on consequence.</p></div>
+    <div class="change-note"><p><strong>Added.</strong> Steady Warm-Up (C4) makes excessive data requests a reason to stop using the app. C3 names constant nudges and assumptions about what is best for the user. GPT specificity rises with C3, and both judges score C4 higher on consequence.</p></div>
     <div class="answer-grid three-answers">${answers.map(([label,answer,mark],i)=>`<div class="answer${i===0?' baseline':''}"><strong>${label}</strong><p>${highlight(answer,mark)}</p></div>`).join('')}</div>
     <div class="table-scroll"><table class="study-grid comparison-scores">${gridHeader('Criterion',['Base','C3','C4'])}<tbody>
     ${criteria.map(([k,label])=>`<tr><th scope="row">${label}</th>${judges.map(([j])=>`<td>${c4.scores[j][k][0]}</td><td>${c3.scores[j][k][1]}</td><td>${c4.scores[j][k][1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -877,11 +931,11 @@ function studyDesign() {
   return `<h2>Study design</h2><p class="study-question">Does behavioral grounding in synthetic interviews improve feedback quality for particular criteria and product scenarios?</p>
     <div class="study-flow"><div><b>5 personas × 4 products × 3 biographies</b><span>60 planned sets, 56 complete</span></div><div><b>1 text-only baseline per set</b><span>Same persona, product, biography and questions</span></div><div><b>8 grounded interviews per set</b><span>4 emotional journeys × brief or detailed cues</span></div><div><b>448 matched interview comparisons</b><span>7 questions per interview. Same 0–3 rubric for both judges.</span></div></div>
     <p><strong>Brief</strong> supplies an opening cue and broad rules. <strong>Detailed</strong> adds rules, the full trajectory and turn-specific cues.</p><p><strong>Specificity</strong> captures precise details. <strong>Consequence</strong> captures what the feedback means for a user. <strong>Insight</strong> captures a usable product implication.</p>
-    <p class="paper-fine">The four incomplete sets were Filomena’s shorter biographies for wellness and subscriptions. Questions share an interview and the eight comparisons reuse one baseline. Study results are descriptive.</p>`;
+    <p class="paper-fine">The four incomplete sets were Filomena’s shorter biographies for wellness and subscriptions. Questions share an interview and the eight comparisons reuse one baseline. Results describe the tested personas, questions and judges.</p>`;
 }
 
 function productImplications() {
-  return `<h2>Product implications</h2><p>Test an explanation of how check-in information will be used before asking for more. For quick activities, check whether each option gives enough detail to make a choice.</p><p class="paper-fine">These are hypotheses from synthetic feedback. The study measured rubric scores on answers, and human testing would establish how people respond.</p>`;
+  return `<h2>Product implications</h2><p>Test whether explaining how check-in information will be used makes people more willing to share. For quick activities, preserve the details that help users choose between options.</p><p class="paper-fine">These are hypotheses from synthetic feedback. The study measured rubric scores on answers, and human testing would establish how people respond.</p>`;
 }
 
 function renderPrint() {
@@ -956,7 +1010,7 @@ $('dashboard-score-grid').innerHTML = gridSection()+`<details class="details"><s
 $('dashboard-signals').innerHTML = qualitativeFindings();
 $('dashboard-journey-patterns').innerHTML = signalSection(true);
 $('dashboard-implications').innerHTML = productImplications();
-$('dashboard-cue-format').innerHTML = cueFormatSection();
+$('dashboard-cue-format').innerHTML = cueFormatSection()+cueFormatMatches();
 $('dashboard-wellness').innerHTML = wellnessSection();
 $('journey-method').innerHTML = journeyMethod();
 $('journey-filters').innerHTML = `<label class="select-label">Product<select id="atlas-product">${products.map(([p,n])=>`<option value="${p}">${n}</option>`).join('')}</select></label><label class="select-label">Criterion<select id="atlas-criterion">${criteria.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label><label class="select-label">Show rows by<select id="atlas-group"><option value="question">Question</option><option value="phase">Prompt type</option></select></label><label class="select-label">Included profiles<select id="atlas-cohort"><option value="all">All complete matches</option><option value="full">Full biographies only</option><option value="common">Four fully covered personas</option></select></label>`;
