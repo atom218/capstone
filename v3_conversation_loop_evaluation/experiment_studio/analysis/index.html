@@ -439,7 +439,7 @@ const sharedCues = Object.keys(cueNames).filter(c => judges.every(([j]) => stats
 
 const cashFlowRows = data.runs.filter(r => r.product === 'cash-flow-planning');
 const researchHeadline = 'Behaviorally Grounded Synthetic Personas for Early Product Testing';
-const researchSummary = '<strong>Both judges scored grounded answers higher on user consequence, on average, in all four products.</strong> The examples show how grounding clarified a decision, made a condition for sharing explicit, or added a way to recover from a charge.';
+const researchSummary = '<strong>In the five-persona round, both judges gave grounded answers higher average scores for user consequence and product insight in all four products.</strong> Both judges scored specificity higher on average in three products and lower in mental wellness.';
 
 function hero(headingId) {
   return `<h1 id="${headingId}">${researchHeadline}</h1>
@@ -817,8 +817,8 @@ function cueAverage(product, cue, j, c) {
 
 function gridSection() {
   const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
-  return `<h2>Where scores improved across the four products</h2><p>Both judges gave higher mean consequence scores in all four products in the pooled sample. Each cell shows the change and baseline → grounded means. Values are rounded independently.</p>${resultGrid()}
-  <div class="reading-notes"><p>Both judges gave higher mean scores on all three criteria in cash flow planning, sexual health and subscription management. In mental wellness, user consequence had the largest gain across products and specificity declined under both judges.</p><p><strong>Subscriptions.</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
+  return `<h2>Score changes by product and criterion</h2><p>Each cell shows the mean change and baseline → grounded scores. Values are rounded independently.</p>${resultGrid()}
+  <div class="reading-notes"><p><strong>Subscriptions.</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
 }
 
 function questionGrid(product, rows, questions, className) {
@@ -1097,7 +1097,7 @@ function renderPrint() {
     <div class="paper-column results-column"><section class="panel">${printMethods()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
   </div>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
-    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} Selected examples illustrate specific gains. Question-level patterns were explored across 672 descriptive contrasts per judge.</p></div>
+    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} Examples show what grounding added to a decision, a sharing condition or a recovery option. Question-level patterns were explored across 672 descriptive contrasts per judge.</p></div>
     <div class="paper-columns">
       ${selectedExamples(false).map((example,i)=>`<div class="paper-column evidence-column">
         <section class="panel paper-featured">${example}</section>
