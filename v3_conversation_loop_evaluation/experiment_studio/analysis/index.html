@@ -416,8 +416,9 @@ const wellnessRows = data.runs.filter(r => r.product === 'mental-wellness');
 const sharedPeople = Object.keys(people).filter(p => judges.every(([j]) => stats(wellnessRows.filter(r => r.person===p),j,'consequence').delta>0)).length;
 const sharedCues = Object.keys(cueNames).filter(c => judges.every(([j]) => stats(wellnessRows.filter(r => r.cue===c),j,'consequence').delta>0)).length;
 
-const researchHeadline = 'Most consequence scores tied. Mental wellness had the largest mean gains.';
-const researchSummary = 'Across 56 complete sets, grounding sometimes made an effect on a user clearer. The gains and losses varied by question and judge.';
+const researchHeadline = 'Mental wellness had the largest mean gains in user consequence';
+const wellnessGains = judges.map(([judge,name]) => `with ${name} (${signed(stats(wellnessRows,judge,'consequence').delta)})`);
+const researchSummary = `On average, grounded wellness answers scored higher than their matched baselines ${wellnessGains.join(' and ')} on the 0–3 scale. In one check-in, the grounded answer asked how the app would use the information before sharing more.`;
 
 function hero(headingId) {
   return `<h1 id="${headingId}">${researchHeadline}</h1>
