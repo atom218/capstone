@@ -333,7 +333,6 @@
 @media print{
   .paper-quantitative .question-score-grid th[scope=row]{width:53%;font-size:.71rem;line-height:1.13}
   .paper-quantitative .question-score-grid th,.paper-quantitative .question-score-grid td{padding-block:.09rem}
-  .paper-quantitative .question-score-grid small{font-size:.59rem}
   .paper-featured .pair-grounding-check{margin:.14rem 0}
   .paper-featured .pair-grounding-check p{font-size:.64rem;line-height:1.17}
   .paper-featured .pair-grounding-check p+p{margin-top:.05rem}
@@ -880,8 +879,8 @@ const questionSummaries = {
 
 function questionGrid(product, rows, questions, className) {
   const selected = data.questions[product].filter(({q})=>questions.includes(q));
-  return `<div class="table-scroll"><table class="study-grid question-score-grid ${className}">${gridHeader('Question (shortened)', ['Conseq.','Spec.','Insight'])}<tbody>${selected.map(({q,text,phase})=>
-  `<tr><th scope="row" title="${esc(text)}"><b>Q${q}</b> · ${esc(questionSummaries[product][q])}<small>${phase==='screen'?'Screen shown':'Topic only'}</small></th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(rows,j,c,[q]))).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-scroll"><table class="study-grid question-score-grid ${className}">${gridHeader('Question (shortened)', ['Conseq.','Spec.','Insight'])}<tbody>${selected.map(({q,text})=>
+  `<tr><th scope="row" title="${esc(text)}"><b>Q${q}</b> · ${esc(questionSummaries[product][q])}</th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(rows,j,c,[q]))).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 function cashFlowQuestionResults() {
@@ -1059,9 +1058,9 @@ function renderAtlas() {
   const groups = grouped ? [['topic','Topic only'],['screen','Screen shown']].map(([phase,label])=>{
     const selection = questions.filter(q=>q.phase===phase);
     return {label, sub:selection.map(q=>`Q${q.q}`).join(', '), turns:selection.map(q=>q.q), full:selection.map(q=>q.label).join(' • ')};
-  }) : questions.map(({q,label,phase,text})=>({label:`Q${q} · ${label}`,sub:phase==='screen'?'Screen shown':'Topic only',turns:[q],full:text}));
+  }) : questions.map(({q,label,text})=>({label:`Q${q} · ${label}`,turns:[q],full:text}));
   $('question-atlas').innerHTML = `<p class="atlas-caption">${data.products[p]} · ${criterionLabel(c)} · ${rows.length/8} matched profiles per configuration. Each signed value is a change from baseline. Cell details include counts and absolute means.</p>${judges.map(([j,name,cls])=>
-    `<div class="table-scroll"><table class="study-grid atlas"><caption class="${cls} judge-name">${name}</caption><thead><tr><th scope="col">${grouped?'Prompt type':'Question'}</th><th scope="col">All eight</th>${cues.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${groups.map(({label,sub,turns,full})=>`<tr><th scope="row" title="${esc(full)}">${esc(label)}<small>${esc(sub)}</small></th>${deltaCell(turnStats(rows,j,c,turns))}${cues.map(([k])=>deltaCell(turnStats(rows.filter(r=>r.cue===k),j,c,turns))).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}`;
+    `<div class="table-scroll"><table class="study-grid atlas"><caption class="${cls} judge-name">${name}</caption><thead><tr><th scope="col">${grouped?'Prompt type':'Question'}</th><th scope="col">All eight</th>${cues.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${groups.map(({label,sub,turns,full})=>`<tr><th scope="row" title="${esc(full)}">${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}</th>${deltaCell(turnStats(rows,j,c,turns))}${cues.map(([k])=>deltaCell(turnStats(rows.filter(r=>r.cue===k),j,c,turns))).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}`;
 }
 
 function humanScoreNote() {
