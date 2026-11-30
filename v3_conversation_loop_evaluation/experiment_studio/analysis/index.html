@@ -98,6 +98,8 @@
 .distribution-panel .select-label{min-width:0}
 .distribution-panel .select-label select{width:100%;max-width:22rem}
 .distribution-panel .select-label select:disabled{color:var(--muted);background:var(--paper)}
+.distribution-agreement{padding:.48rem .65rem;margin:.35rem 0 .65rem;background:#eaf4f0;border-radius:.32rem;color:var(--ink);font-size:.91rem;line-height:1.23}
+.distribution-agreement strong{color:#065849}
 .distribution{display:grid;grid-template-columns:repeat(var(--product-count),minmax(0,1fr));gap:.65rem}
 .distribution-product{border:1px solid var(--line);border-radius:.42rem;padding:.6rem;min-width:0}
 .distribution-product:only-child{grid-column:1/-1;max-width:42rem;width:100%}
@@ -162,6 +164,8 @@
   .paper-distribution-head{display:flex;align-items:baseline;gap:.53rem;margin-bottom:.18rem}
   .paper-distribution h2{font-size:1.05rem}
   .paper-distribution-head p{font-size:.73rem;color:var(--muted)}
+  .paper-distribution-head h2{flex-shrink:0}
+  .paper-distribution-head .distribution-agreement{flex-shrink:0;margin:0 0 0 auto;padding:.12rem .26rem;border-radius:.16rem;color:var(--ink);font-size:.68rem;white-space:nowrap}
   .paper-distribution .distribution{gap:.31rem}
   .paper-distribution .distribution-product{padding:.23rem .33rem .17rem;border-radius:.24rem;display:grid;grid-template-columns:1fr 1fr;column-gap:.36rem}
   .paper-distribution .distribution-product h3,.paper-distribution .distribution-n{grid-column:1/-1}
@@ -390,6 +394,17 @@
 .actionable-stats dd{margin:.1rem 0 0;font-size:clamp(1.35rem,2.55vw,2.05rem);font-weight:760;line-height:1.2;font-variant-numeric:tabular-nums}
 .actionable-stats .gain-stat{background:#e5f3ed;color:#056257}
 .actionable-stats .loss-stat{background:#faeadf;color:#883b21}
+.results-actionable{margin:0 0 1rem}
+.actionable-definition p,.actionable-product-strip>p{color:var(--muted)}
+.actionable-product-strip>p{font-weight:690;margin:0 0 .3rem}
+.actionable-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.48rem;margin:0}
+.actionable-products>div{padding:.55rem .64rem;background:#eaf4f0;border-radius:.31rem}
+.actionable-products dt{font-size:.8rem;color:var(--muted);line-height:1.15}
+.actionable-products dd{margin:.16rem 0 0;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.16;white-space:nowrap}
+.wellness-tradeoff{margin:.7rem 0;padding:.5rem .65rem;background:#f1f6f4;border-radius:.35rem;color:var(--ink)}
+.tradeoff-values{display:flex;flex-wrap:wrap;gap:.2rem .7rem;margin-top:.14rem}
+.tradeoff-values p{font-size:.87rem;font-variant-numeric:tabular-nums}
+.tradeoff-values span{white-space:nowrap}
 .actionable-table{min-width:35rem}
 .actionable-table tbody tr:first-child{background:#f1f6f4;font-weight:730}
 .lost-excerpts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.2rem 0}
@@ -401,6 +416,7 @@
   .product-card-grid{grid-template-columns:1fr}
   .actionable-stats{grid-template-columns:1fr 1fr}
   .actionable-stats>div:first-child{grid-column:1/-1}
+  .actionable-products{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 .study-opening{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
@@ -448,12 +464,21 @@
 }
 
 @media print{
-  .paper-actionable{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:.55rem;padding:.28rem .52rem;background:#f3f8f6;break-inside:avoid}
+  .paper-actionable{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:.42rem;padding:.24rem .52rem;background:#f3f8f6;break-inside:avoid}
   .paper-actionable h2{font-size:.94rem;margin-bottom:.09rem}
   .paper-actionable p,.paper-actionable .actionable-stats dt{font-size:.68rem;line-height:1.16;color:var(--muted)}
   .paper-actionable .actionable-stats{margin:0;gap:.21rem;grid-template-columns:1.36fr 1fr 1fr}
   .paper-actionable .actionable-stats>div{padding:.18rem .28rem;border-radius:.16rem}
-  .paper-actionable .actionable-stats dd{font-size:1.24rem;white-space:nowrap}
+  .paper-actionable .actionable-stats dd{font-size:1.12rem;white-space:nowrap}
+  .paper-actionable .actionable-product-strip>p{margin-bottom:.08rem}
+  .paper-actionable .actionable-products{gap:.16rem}
+  .paper-actionable .actionable-products>div{padding:.15rem .19rem;border-radius:.13rem}
+  .paper-actionable .actionable-products dt{font-size:.62rem}
+  .paper-actionable .actionable-products dd{font-size:.86rem;margin-top:.09rem}
+  .paper-quantitative .wellness-tradeoff{margin:.17rem 0;padding:.13rem .24rem;border-radius:.15rem}
+  .paper-quantitative .wellness-tradeoff p{font-size:.69rem;line-height:1.15}
+  .paper-quantitative .tradeoff-values{margin-top:.08rem;gap:.08rem .47rem}
+  .paper-quantitative .tradeoff-values p+p{margin-top:0}
   .paper-prototype{margin:.16rem 0 0;padding:.18rem .25rem;border-left:.09rem solid #73a89b;background:#edf5f3;border-radius:.15rem}
   .paper-featured .paper-prototype{font-size:.73rem;line-height:1.18}
   .paper-detail-to-preserve{margin-top:.14rem;padding:.14rem .19rem;border:1px solid #e2cec0;border-radius:.2rem;background:#fbf1e8;break-inside:avoid}
@@ -485,11 +510,13 @@
     <section class="panel results-panel distribution-panel" aria-labelledby="chart-title">
       <div class="section-bar"><div><h2 id="chart-title">Quantitative findings across four products</h2><p id="distribution-caption"></p></div></div>
       <div class="filters" id="chart-filters"></div>
+      <div id="distribution-agreement" aria-live="polite"></div>
       <div id="distribution-plot" aria-live="polite"></div>
       <div id="overall-distribution-note"></div>
       <details class="details"><summary>Filtered criteria and baseline scores</summary><div id="heatmaps"></div></details>
       <details class="details"><summary>Methods and coverage</summary><div id="methods"></div></details>
     </section>
+    <section id="dashboard-actionable" class="panel results-actionable" aria-labelledby="dashboard-actionable-title"></section>
     <section class="panel result-grid" aria-label="Four-product score grid"><div id="dashboard-score-grid"></div></section>
     <section class="panel" id="dashboard-featured-questions"></section>
     <section class="panel" id="dashboard-study-design"></section>
@@ -617,7 +644,9 @@ function renderResults(event) {
   const questions = question ? [question] : allQuestions;
   const rows = cue==='all' ? data.runs : data.runs.filter(r => r.cue===cue);
   const selected = product==='all' ? products : products.filter(([p])=>p===product);
+  const relevant = product==='all' ? rows : rows.filter(r=>r.product===product);
   $('distribution-caption').textContent = distributionCaption(criterion,question);
+  $('distribution-agreement').innerHTML = distributionAgreement(relevant,criterion,questions);
   $('distribution-plot').innerHTML = pairedDistribution(selected,rows,criterion,questions);
   $('heatmaps').innerHTML = heatmaps(rows,selected,questions);
 }
@@ -867,6 +896,19 @@ function distributionCaption(criterion, question) {
   return `${criterionLabel(criterion)} · ${question?'Q'+question:'all seven questions'} · grounded score minus matched baseline without journey cues. Bar heights show the share of answer comparisons. Zero means tied.`;
 }
 
+function distributionAgreement(rows, criterion, questions) {
+  const [claude,gpt] = judges.map(([judge])=>answerScores(rows,judge,criterion,questions));
+  let higher = 0;
+  let lower = 0;
+  claude.forEach(([baseline,grounded],i)=>{
+    const other = gpt[i][1] - gpt[i][0];
+    if (grounded > baseline && other > 0) higher++;
+    if (grounded < baseline && other < 0) lower++;
+  });
+  const [up,down,n] = [higher,lower,claude.length].map(value=>value.toLocaleString('en-US'));
+  return `<p class="distribution-agreement"><strong>Both judges</strong> scored ${criterionLabel(criterion).toLowerCase()} <b>higher in ${up}</b> and <b>lower in ${down}</b> of ${n} matched comparisons.</p>`;
+}
+
 function overallDistributionNote() {
   const labels = judges.map(([j,n])=>{
     const stats = turnStats(data.runs,j,'consequence',allQuestions);
@@ -1033,6 +1075,13 @@ function cueAverage(product, cue, j, c) {
 function gridSection() {
   const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
   return `<h2>Score changes by product and criterion</h2><p>Overall means use all seven questions per product. Each cell shows the mean change and baseline → grounded scores. Values are rounded independently.</p>${resultGrid()}
+  <div class="wellness-tradeoff"><p><strong>Mental wellness trade-off.</strong> Both judges saw clearer user consequences and less specific feedback.</p>
+    <div class="tradeoff-values">${judges.map(([judge,name,cls])=>{
+      const consequence = stats(wellnessRows,judge,'consequence').delta;
+      const specificity = stats(wellnessRows,judge,'specificity').delta;
+      return `<p><b class="judge-name ${cls}">${name}</b> <span>Consequence ${signed(consequence)}</span> · <span>Specificity ${signed(specificity)}</span></p>`;
+    }).join('')}</div>
+  </div>
   <div class="reading-notes"><p><strong>Subscriptions.</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
 }
 
@@ -1369,21 +1418,12 @@ function productImplications() {
     <p class="paper-fine">These hypotheses come from selected synthetic answer pairs.</p>`;
 }
 
-function printActionableFeedback() {
-  const totals = actionableTransitions(data.runs);
-  return `<section class="panel paper-actionable" aria-labelledby="paper-actionable-title">
-    <div><h2 id="paper-actionable-title">More answers met the actionable cutoff</h2>
-    <p>An answer meets this exploratory cutoff when both judges score user consequence and product insight at least 2 out of 3. ${actionableNumber(totals.n)} matched answer comparisons.</p></div>
-    ${actionableSummary(totals)}
-  </section>`;
-}
-
 function renderPrint() {
   $('print-sheet').innerHTML = `<div class="hero"><p class="poster-study-name">Accenture × Northwestern University · Capstone research</p><h1 id="poster-title">${researchHeadline}</h1><p>${researchSummary}</p></div>
   ${studyOpening()}
-  <section class="panel paper-distribution"><div class="paper-distribution-head"><h2>Quantitative findings across four products</h2><p>${distributionCaption('consequence',0)}</p></div>
+  <section class="panel paper-distribution"><div class="paper-distribution-head"><h2>Quantitative findings across four products</h2><p>${distributionCaption('consequence',0)}</p>${distributionAgreement(data.runs,'consequence',allQuestions)}</div>
     ${pairedDistribution(products,data.runs,'consequence',allQuestions)}${overallDistributionNote()}</section>
-  ${printActionableFeedback()}
+  <section class="panel paper-actionable" aria-labelledby="paper-actionable-title">${actionableComparison('paper-actionable-title')}</section>
   <div class="paper-columns paper-quantitative">
     <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
     <div class="paper-column results-column"><section class="panel">${featuredQuestionResults()}</section></div>
@@ -1468,11 +1508,23 @@ function actionableSummary(totals) {
   </dl>`;
 }
 
+function productActionableRows() {
+  return products.map(([p,label])=>[label,actionableTransitions(data.runs.filter(run=>run.product===p))]);
+}
+
+function actionableComparison(titleId) {
+  const totals = actionableTransitions(data.runs);
+  return `<div class="actionable-definition"><h2 id="${titleId}">More answers met the actionable cutoff</h2>
+    <p>Exploratory cutoff requires at least 2 out of 3 from both judges on user consequence and product insight. ${actionableNumber(totals.n)} matched answer comparisons.</p></div>
+    ${actionableSummary(totals)}
+    <div class="actionable-product-strip"><p>By product · baseline → grounded</p>
+      <dl class="actionable-products">${productActionableRows().map(([label,counts])=>`<div><dt>${esc(label)}</dt><dd>${actionableShare(counts,counts.lost)} → ${actionableShare(counts,counts.gained)}</dd></div>`).join('')}</dl>
+    </div>`;
+}
+
 function actionableFeedbackView() {
   const totals = actionableTransitions(data.runs);
-  const rows = [['All products',totals],...products.map(([p,label])=>[
-    label,actionableTransitions(data.runs.filter(run=>run.product===p)),
-  ])];
+  const rows = [['All products',totals],...productActionableRows()];
   return `<h2 id="actionable-title">How often feedback became actionable</h2>
     <p>For this exploratory cutoff, an answer qualifies when both Claude and GPT give it at least 2 out of 3 for both user consequence and product insight.</p>
     ${actionableSummary(totals)}
@@ -1562,6 +1614,7 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('hashchange',route);
 $('dashboard-study-design').innerHTML = studyDesign();
+$('dashboard-actionable').innerHTML = actionableComparison('dashboard-actionable-title');
 $('dashboard-score-grid').innerHTML = gridSection()+`<details class="details"><summary>Other rubric dimensions and sensitivity checks</summary>${checksSection()}</details>`;
 $('dashboard-signals').innerHTML = qualitativeFindings();
 $('dashboard-journey-patterns').innerHTML = signalSection(true);
