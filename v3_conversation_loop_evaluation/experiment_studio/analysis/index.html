@@ -159,7 +159,7 @@
 @media print{
   .print-sheet .hero{padding:.51rem .8rem;gap:.21rem}
   .print-sheet h1{font-size:2.1rem}
-  .print-sheet .hero p{font-size:.85rem}
+  .print-sheet .hero p{font-size:calc(.85rem + 1pt)}
   .paper-distribution{padding:.36rem .52rem;break-inside:avoid}
   .paper-distribution-head{display:flex;align-items:baseline;gap:.53rem;margin-bottom:.18rem}
   .paper-distribution h2{font-size:1.05rem}
@@ -170,16 +170,16 @@
   .paper-distribution .distribution-product{padding:.23rem .33rem .17rem;border-radius:.24rem;display:grid;grid-template-columns:1fr 1fr;column-gap:.36rem}
   .paper-distribution .distribution-product h3,.paper-distribution .distribution-n{grid-column:1/-1}
   .paper-distribution .distribution-product h3{font-size:.81rem}
-  .paper-distribution .distribution-n{font-size:.64rem;margin-top:0}
+  .paper-distribution .distribution-n{font-size:calc(.64rem + 1pt);margin-top:0}
   .paper-distribution .distribution-judge{margin:.14rem 0 0}
-  .paper-distribution .distribution-judge figcaption{font-size:.65rem;margin-bottom:.08rem}
+  .paper-distribution .distribution-judge figcaption{font-size:calc(.65rem + 1pt);margin-bottom:.08rem}
   .paper-distribution .distribution-plot{--chart-height:2.52rem;font-size:.61rem}
   .paper-distribution .distribution-note{padding:.15rem .32rem;margin-top:.19rem;column-gap:.54rem;font-size:.71rem}
   .paper-columns{grid-template-columns:1.04fr 1.075fr 1.175fr;gap:.4rem}
   .paper-column .panel{padding:.38rem .45rem}
-  .paper-column h2{font-size:1.11rem}
+  .paper-column h2{font-size:calc(1.11rem + 1pt)}
   .paper-column h3{font-size:.81rem}
-  .paper-column p{font-size:.77rem;line-height:1.23}
+  .paper-column p{font-size:calc(.77rem + 1pt);line-height:1.23}
   .paper-column .paper-fine,.paper-column .reading-notes p{font-size:.68rem}
   .paper-column p+p{margin-top:.21rem}
   .paper-column .study-grid th,.paper-column .study-grid td{padding:.14rem .15rem;font-size:.65rem}
@@ -229,7 +229,7 @@
   .paper-qualitative{display:grid;gap:.26rem}
   .paper-section-head{display:flex;align-items:baseline;gap:.5rem;padding:.22rem .46rem;background:#eaf4f0;border-radius:.24rem}
   .paper-section-head h2{font-size:1.05rem;white-space:nowrap}
-  .paper-section-head p{font-size:.72rem;color:var(--muted)}
+  .paper-section-head p{font-size:calc(.72rem + 1pt);color:var(--muted)}
   .paper-quantitative .results-column .panel{padding:.31rem .36rem}
   .paper-quantitative .study-grid thead th{font-size:.62rem}
   .paper-quantitative .score-grid td small{white-space:nowrap}
@@ -265,10 +265,10 @@
 @media print{
   .paper-cue-format{grid-column:1/-1;padding:.22rem .32rem;border-radius:.27rem;break-inside:avoid}
   .paper-cue-format h2{font-size:.9rem;margin-bottom:.04rem}
-  .paper-cue-format .cue-format-explainer,.paper-cue-format .cue-format-readout{font-size:.66rem;line-height:1.15}
+  .paper-cue-format .cue-format-explainer,.paper-cue-format .cue-format-readout{font-size:calc(.66rem + 1pt);line-height:1.15}
   .paper-cue-format .cue-format-panels{gap:.32rem;margin:.1rem 0}
-  .paper-cue-format .cue-format-table th,.paper-cue-format .cue-format-table td{font-size:.61rem;padding:.075rem .1rem;line-height:1.08}
-  .paper-cue-format .cue-format-table caption{font-size:.61rem;margin-bottom:.05rem}
+  .paper-cue-format .cue-format-table th,.paper-cue-format .cue-format-table td{font-size:calc(.61rem + 1pt);padding:.075rem .1rem;line-height:1.08}
+  .paper-cue-format .cue-format-table caption{font-size:calc(.61rem + 1pt);margin-bottom:.05rem}
   .paper-cue-format .cue-format-table tfoot td{padding:.045rem .1rem}
   .paper-cue-format .cue-format-track{height:1.02em}
   .paper-cue-format .cue-format-track,.paper-cue-format .cue-format-scale{margin-inline:.95em}
@@ -300,10 +300,10 @@
   .paper-quantitative{grid-template-columns:1.12fr 1.11fr 1fr}
   .paper-quantitative .score-grid td small{font-size:.62rem}
   .paper-quantitative .study-grid thead th{font-size:.67rem}
-  .paper-distribution .distribution-directions{white-space:nowrap;font-size:.59rem;margin:.03rem 0 0}
-  .paper-distribution .distribution-plot{font-size:.62rem;--chart-height:2.68rem}
-  .paper-featured .answer p{font-size:.77rem;line-height:1.16}
-  .paper-featured .pair-question p,.paper-featured .change-note p{font-size:.72rem}
+  .paper-distribution .distribution-directions{white-space:nowrap;font-size:calc(.59rem + 1pt);margin:.03rem 0 0}
+  .paper-distribution .distribution-plot{font-size:calc(.62rem + 1pt);--chart-height:2.68rem}
+  .paper-featured .answer p{font-size:calc(.77rem + 1pt);line-height:1.16}
+  .paper-featured .pair-question p,.paper-featured .change-note p{font-size:calc(.72rem + 1pt)}
   .paper-featured .reference-readout,.paper-featured .cue-delivery{font-size:.64rem}
   .paper-featured .transition-grid th,.paper-featured .transition-grid td{font-size:.67rem}
   .paper-featured .transition-key,.paper-featured .transition-note,.paper-featured .score-scope{font-size:.63rem}
@@ -320,7 +320,7 @@
   .paper-featured .pair-context.has-transitions .marked-journey .journey-curve{grid-row:2 / span 2}
   .paper-featured .pair-context.has-transitions .reference-readout{align-self:end}
   .paper-featured .pair-context.has-transitions .cue-delivery{align-self:start}
-  .paper-featured .score-table td,.paper-featured .score-table th{font-size:.68rem}
+  .paper-featured .score-table td,.paper-featured .score-table th{font-size:calc(.68rem + 1pt)}
 }
 
 @media screen{
@@ -448,12 +448,12 @@
   .study-opening{grid-template-columns:1.13fr .91fr 1.18fr;gap:.35rem;break-inside:avoid}
   .study-opening .panel{padding:.26rem .42rem;background:#f5f9f8;border-radius:.28rem}
   .study-opening h2{font-size:1rem;margin-bottom:.14rem}
-  .study-opening p{font-size:.75rem;line-height:1.17}
+  .study-opening p{font-size:calc(.75rem + 1pt);line-height:1.17}
   .study-opening p+p{margin-top:.14rem}
   .rubric-breakdown{gap:.34rem;margin-top:.22rem}
   .rubric-breakdown h3{font-size:.76rem;margin-bottom:.035rem}
   .rubric-breakdown p+h3{margin-top:.17rem}
-  .study-opening .rubric-breakdown p{font-size:.69rem;line-height:1.16}
+  .study-opening .rubric-breakdown p{font-size:calc(.69rem + 1pt);line-height:1.16}
   .persona-illustration{margin-top:.22rem;row-gap:.12rem}
   .persona-illustration figcaption{font-size:.6rem}
   .persona-condition{padding:.12rem .34rem;border-radius:.22rem}
@@ -610,7 +610,7 @@ const sharedCues = Object.keys(cueNames).filter(c => judges.every(([j]) => stats
 
 const cashFlowRows = data.runs.filter(r => r.product === 'cash-flow-planning');
 const researchHeadline = 'Behaviorally Grounded Synthetic Personas for Early Product Testing';
-const researchSummary = '<strong>In the five-persona round, both judges gave grounded answers higher average scores for user consequence and product insight in all four products.</strong> Both judges scored specificity higher on average in three products and lower in mental wellness.';
+const researchSummary = '<strong>In all four products, both judges gave grounded answers higher average scores for user consequence and product insight.</strong> Average specificity rose in three products and fell in mental wellness for both judges.';
 
 function hero(headingId) {
   return `<h1 id="${headingId}">${researchHeadline}</h1>
@@ -689,7 +689,7 @@ function markedJourney(cue, q, run) {
   const ref = signed(data.journeys[id].sentiments[q-1]);
   const mood = state.split('mood: ')[1];
   const sent = methodData.promptStates[run]?.grounded;
-  const delivery = sent ? `Recorded state sent: ${sent.split('; ').join(', ')}.`
+  const delivery = sent ? `State sent · ${sent.split('; ').join(', ')}.`
     : format==='coarse' ? 'Brief cue: opening state and broad rules.'
     : 'Detailed cue: source sequence and turn-specific state.';
   return `<figure class="marked-journey" data-journey="${id}" data-question="${q}">
@@ -700,24 +700,24 @@ function markedJourney(cue, q, run) {
   </figure>`;
 }
 
-function pairComparison(item) {
+function pairComparison(item, printable = false) {
   const groundedMark = item.run==='steven_C2_wellness_coarse_short_behavioral#3'
     ? 'I’d probably step away from my phone and clear my head some other way.' : item.groundedMark;
   return `<div class="answer-grid"><div class="answer baseline"><strong>Baseline</strong><p>${highlight(item.baseline,item.baselineMark)}</p></div><div class="answer"><strong>Grounded</strong><p>${highlight(item.grounded,groundedMark)}</p></div></div>
-    <div class="table-scroll"><p class="score-scope">Selected pair · individual rubric scores</p>${scoreTable(item)}</div>`;
+    <div class="table-scroll"><p class="score-scope">${printable?'Answer-pair scores':'Selected pair · individual rubric scores'}</p>${scoreTable(item)}</div>`;
 }
 
 const featuredChanges = {
   'victoria_C1_cashflow_fine_short_demographics#1': [
-    ['Added','The answer asks whether the bill could be delayed or split into installments without penalties.'],
+    ['Added','The user asks about delaying or splitting the bill without penalties.'],
     ['This pair','User consequence rose from 1 to 2 with Claude and from 1 to 3 with GPT.'],
   ],
   'amelia_C3_sexual_fine_short_behavioral#3': [
-    ['Added','The user wants to know who might be notified. If that remains unclear, she may keep reading and put off booking.'],
+    ['Added','The user asks who might be notified. Uncertainty could make her keep reading and postpone booking.'],
     ['This pair','Specificity, product insight and user consequence rose from 2 to 3 with both judges.'],
   ],
   'victoria_C4_sub_fine_short_demographics#6': [
-    ['Added','If the provider fails to respond to a cancellation request, a user managing shared accounts may still have to double-check it.'],
+    ['Added','If the provider stays silent, users managing shared accounts may need to check the cancellation manually.'],
     ['This pair','User consequence rose from 1 to 3 with Claude and from 2 to 3 with GPT. Both raised product insight from 2 to 3.'],
   ],
   'steven_C2_cashflow_coarse_short_demographics#0': [
@@ -737,7 +737,7 @@ const featuredChanges = {
     ['Added','An alternative during the break: set the phone aside to clear his head.'],
   ],
   'amelia_C2_wellness_fine_short_behavioral#2': [
-    ['Added','The user wants to know how the app would use her information before sharing more. She may skip the check-in if sharing brings no benefit.'],
+    ['Added','Before sharing more, the user asks how the app will use her information. She may skip the check-in if sharing offers no benefit.'],
     ['This pair','User consequence rose from 1 to 2 with Claude and from 1 to 3 with GPT.'],
   ],
 };
@@ -747,12 +747,12 @@ function groundingChecks(item) {
   if (!checks) return '';
   const ratings = judges.map(([,name],i)=>({name,...checks[methodData.judges[i]]}));
   const line = ratings.every(({cueFit,trajectoryFit})=>cueFit===3&&trajectoryFit===3)
-    ? 'Both judges gave 3 out of 3 on each.'
+    ? 'Both judges gave 3/3 on each.'
     : ratings.map(({name,cueFit,trajectoryFit})=>`${name} ${cueFit}, ${trajectoryFit}`).join(' · ')+'.';
   const improved = ratings.every(({cueFit,previousCueFit})=>cueFit>previousCueFit);
   const changes = ratings.map(({name,cueFit,previousCueFit})=>`${name} ${previousCueFit} → ${cueFit}`).join(' · ');
   return `<div class="pair-grounding-check"><p><strong>Cue fit and transition fit.</strong> ${line}</p>
-    ${improved?`<p><strong>Cue fit from Q${item.q-1} to Q${item.q}.</strong> ${changes}.</p>`:''}</div>`;
+    ${improved?`<p><strong>Cue fit Q${item.q-1} → Q${item.q}.</strong> ${changes}.</p>`:''}</div>`;
 }
 
 const pairScreens = {
@@ -803,12 +803,13 @@ function pairContent(item, pattern, options = {}) {
     ${options.aligned?`<div class="pair-journey-stack">${journey}${checks}</div>`:journey}
     ${transition||prompt}
   </div>`;
-  const note = `<div class="change-note${loss?' change-loss':''}">${changes.map(([label,description])=>`<p><strong>${label}.</strong> ${esc(description)}</p>`).join('')}${options.showProductQuestion&&item.test?`<p><strong>Product question.</strong> ${esc(item.test)}</p>`:''}</div>`;
+  const visibleChanges = options.printable&&options.aligned ? changes.filter(([label])=>label!=='This pair') : changes;
+  const note = `<div class="change-note${loss?' change-loss':''}">${visibleChanges.map(([label,description])=>`<p><strong>${label}.</strong> ${esc(description)}</p>`).join('')}${options.showProductQuestion&&item.test?`<p><strong>Product question.</strong> ${esc(item.test)}</p>`:''}</div>`;
   const meta = `<p class="case-meta">${data.products[item.product]} · ${people[item.person]} · ${cueNames[item.cue]} · Q${item.q}${options.showBio?` · ${bios[item.bio]}`:''}</p>`;
   if (options.aligned) {
     return `<div class="pair-intro"><h3>${esc(item.title)}</h3>${meta}${note}</div>
       <div class="pair-visual">${context}</div>
-      <div class="pair-answer-stack">${pairComparison(item)}${scores}${options.trailing}</div>`;
+      <div class="pair-answer-stack">${pairComparison(item,options.printable)}${scores}${options.trailing}</div>`;
   }
   return `${meta}
   ${options.leadWithChange?`${note}${context}${scores}`:`${context}<div class="${pattern?'pair-summary':''}">${scores}${note}</div>`}
@@ -893,7 +894,7 @@ function pairedDistribution(selectedProducts, rows, criterion, questions) {
 }
 
 function distributionCaption(criterion, question) {
-  return `${criterionLabel(criterion)} · ${question?'Q'+question:'all seven questions'} · grounded score minus matched baseline without journey cues. Bar heights show the share of answer comparisons. Zero means tied.`;
+  return `${criterionLabel(criterion)} · ${question?'Q'+question:'all seven questions'} · grounded minus matched baseline. Bar height shows share of comparisons. 0 = tie.`;
 }
 
 function distributionAgreement(rows, criterion, questions) {
@@ -935,7 +936,7 @@ function cueFormatSection() {
   const ticks = [low,0,high];
 
   return `<h2>Supporting comparison · Brief vs. detailed</h2>
-    <p class="cue-format-explainer">Mean user consequence change on the 0–3 rubric. Both formats use the same matched baseline without journey cues at zero and cover all four journeys.</p>
+    <p class="cue-format-explainer">Mean user consequence change (0–3). Both formats cover all four journeys and share a matched baseline without cues.</p>
     <div class="cue-format-panels">${comparisons.map(({judge,name,cls,rows})=>`
       <table class="cue-format-table" data-judge="${judge}">
         <caption class="judge-name ${cls}">${name}</caption>
@@ -953,7 +954,7 @@ function cueFormatSection() {
           </tr>`).join('')}</tbody>
         <tfoot><tr><td></td><td><div class="cue-format-scale" aria-hidden="true">${ticks.map(v=>`<span style="left:${x(v)}%">${v===0?'0':signed(v)}</span>`).join('')}</div></td><td colspan="2"></td></tr></tfoot>
       </table>`).join('')}</div>
-    <p class="cue-format-readout">Mean gaps were small and varied by product and judge. Cue content and timing both differed.</p>`;
+    <p class="cue-format-readout">Small gaps varied by product and judge. Cue content and timing differed.</p>`;
 }
 
 function cueFormatMatches() {
@@ -1074,7 +1075,7 @@ function cueAverage(product, cue, j, c) {
 
 function gridSection() {
   const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
-  return `<h2>Score changes by product and criterion</h2><p>Overall means use all seven questions per product. Each cell shows the mean change and baseline → grounded scores. Values are rounded independently.</p>${resultGrid()}
+  return `<h2>Score changes by product and criterion</h2><p>Mean change and baseline → grounded scores across all seven questions. Values rounded independently.</p>${resultGrid()}
   <div class="wellness-tradeoff"><p><strong>Mental wellness trade-off.</strong> Both judges saw clearer user consequences and less specific feedback.</p>
     <div class="tradeoff-values">${judges.map(([judge,name,cls])=>{
       const consequence = stats(wellnessRows,judge,'consequence').delta;
@@ -1082,7 +1083,7 @@ function gridSection() {
       return `<p><b class="judge-name ${cls}">${name}</b> <span>Consequence ${signed(consequence)}</span> · <span>Specificity ${signed(specificity)}</span></p>`;
     }).join('')}</div>
   </div>
-  <div class="reading-notes"><p><strong>Subscriptions.</strong> GPT gave ${ceiling}/${total} distinct baseline answers the maximum specificity score, leaving little room to improve.</p></div>`;
+  <div class="reading-notes"><p><strong>Subscription specificity ceiling.</strong> GPT gave ${ceiling}/${total} distinct baseline answers 3/3.</p></div>`;
 }
 
 const featuredExamples = [
@@ -1094,7 +1095,7 @@ const featuredExamples = [
 
 function featuredQuestionResults() {
   return `<h2>Questions featured in the answer pairs</h2>
-    <p>One question per product. Each cell shows the mean change from baseline across all eight grounding configurations for that question.</p>
+    <p>Mean change from baseline across the eight grounding configurations, one question per product.</p>
     <div class="table-scroll"><table class="study-grid question-score-grid">${gridHeader('Question (shortened)', ['Conseq.','Spec.','Insight'])}<tbody>${featuredExamples.map(({item:{product,q,question},summary})=>{
       const rows = data.runs.filter(r=>r.product===product);
       return `<tr data-featured-question="${product}/${q}"><th scope="row" title="${esc(question)}"><b>${data.products[product]} · Q${q}</b><br>${esc(summary)}<small>${rows.length} matched comparisons per judge</small></th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(rows,j,c,[q]))).join('')).join('')}</tr>`;
@@ -1130,7 +1131,7 @@ function wellnessSensitivity() {
 const featuredPatterns = patterns.slice(1,3);
 const wellnessContrast = {p:'mental-wellness', q:7, cue:'C3 coarse', c:'consequence', proof:'victoria_C3_wellness_coarse_short_behavioral#6'};
 const otherPatterns = patterns.slice(3);
-const curveLegend = 'The orange dot marks the question. Shading marks positive source sentiment (−3 to +3).';
+const curveLegend = 'Orange marks the question. Shading shows positive source sentiment (−3 to +3).';
 
 function patternScores({p,q,cue,c}, compact = false) {
   const selected = data.runs.filter(r=>r.product===p&&r.cue===cue);
@@ -1242,7 +1243,7 @@ function selectedExamples(interactive) {
     const promptNote = item.product === 'cash-flow-planning' ? `
       <aside class="paper-detail-to-preserve" aria-labelledby="preserve-alert-threshold">
         <h3 id="preserve-alert-threshold">A detail to preserve · Cash-alert thresholds</h3>
-        <p>In cash flow Q7 (C3 brief), the baseline names “setting specific alert thresholds.” The grounded answer warns about alert overload and drops that control. Both judges scored specificity <strong>3 → 2</strong> for this pair.</p>
+        <p>Grounded cash flow Q7 (C3 brief) warned about alert overload and dropped “setting specific alert thresholds.” Specificity fell <strong>3 → 2</strong> with both judges.</p>
       </aside>` : '';
     return featuredPair(item,pattern,false,true,{aligned:true,promptNote,
       footer:`${journeyResult}<p class="paper-prototype"><strong>What to test.</strong> ${esc(posterTask)}</p>`,
@@ -1250,7 +1251,7 @@ function selectedExamples(interactive) {
   });
 }
 
-const evidenceLegend = `${curveLegend} Cue and transition fit (0–3) rate how well the answer follows its assigned state and shift between turns. Green highlights grounded wording and tan highlights baseline wording.`;
+const evidenceLegend = `${curveLegend} Cue and transition fit (0–3) measure adherence to the assigned state and shift between turns. Green marks grounded wording. Tan marks baseline wording.`;
 
 function qualitativeFindings() {
   return `<p class="pair-legend">${evidenceLegend}</p>
@@ -1352,7 +1353,7 @@ function studyOpening() {
   return `<div class="study-opening">
     <section class="panel">
       <h2>Problem and research question</h2>
-      <p>Product teams use interviews, usability tests, and focus groups to decide what to build. Recruiting users and running sessions takes time and money. Synthetic responses can be generic and miss variation in human responses.<br>
+      <p>Interviews, usability tests, and focus groups help teams decide what to build. Recruitment and testing take time and money. Synthetic answers can be generic and miss human variation.<br>
       An <strong>emotional trajectory</strong> follows human-rated sentiment and emotions across successive segments of a CMU-MOSEI video.</p>
       <p><strong>Can cues from human emotional trajectories make synthetic feedback more useful for early product testing?</strong></p>
       <figure class="persona-illustration" aria-label="Illustration of the two prompting conditions using the same synthetic persona">
@@ -1373,43 +1374,34 @@ function studyOpening() {
     </section>
     <section class="panel">
       <h2>Study design and generation</h2>
-      <p>We used five profiles from <strong>NVIDIA Nemotron-Personas-USA</strong> across four products. These detailed synthetic biographies reflect real U.S. population statistics and describe demographics, education, work, cultural background, and interests.</p>
-      <p>We selected four trajectories from sentiment and emotion labels in a screened pool of 1,279 <strong>CMU-MOSEI</strong> recordings. The full dataset has 3,228 videos and 23,453 annotated segments.</p>
-      <p>We mapped seven stages of each real speaker’s recording to the seven interview questions, using sentiment and emotion labels to create brief rules and detailed, question-specific mood cues.</p>
-      <p>A language model generated each interview turn by turn, using the same seven questions and three screens within each matched set. The baseline used no journey cues. Eight grounded versions used the four trajectories in brief or detailed form.</p>
+      <p>Five <strong>NVIDIA Nemotron-Personas-USA</strong> personas across four products. Detailed synthetic profiles reflect U.S. population statistics and cover demographics, education, work, cultural background, and interests.</p>
+      <p>Four trajectories from 1,279 screened <strong>CMU-MOSEI</strong> recordings. Full dataset · 3,228 videos and 23,453 annotated segments.</p>
+      <p>Seven stages of each real speaker’s recording mapped to seven questions. Human labels informed brief rules and detailed, question-specific mood cues.</p>
+      <p>A language model generated interviews turn by turn. Each set used the same seven questions and three screens, with one baseline without cues and eight grounded versions (four journeys × two formats).</p>
+      <p><strong>56/60 matched sets complete.</strong> Three profile versions per persona. 448 interview comparisons.</p>
     </section>
     <section class="panel">
       <h2>Evaluation rubric</h2>
-      <p>Claude and GPT each rated answers from 0 (no evidence) to 3 (strongest evidence). Findings focus on specificity, product insight, and user consequence, shown separately by judge.</p>
+      <p>Claude and GPT rated answers from 0 (no evidence) to 3 (strongest evidence). Findings show specificity, product insight, and user consequence by judge.</p>
       <div class="rubric-breakdown">
         <div>
-          <h3>Specificity</h3><p>How precisely the answer identifies a product need, feature, benefit, or problem.</p>
-          <h3>Product insight</h3><p>What the team could investigate, preserve, or change based on the answer.</p>
-          <h3>User consequence</h3><p>How the product point affects users or accounts, including other users and shared accounts.</p>
+          <h3>Specificity</h3><p>Precision about a product need, feature, benefit, or problem.</p>
+          <h3>Product insight</h3><p>What the team could investigate, preserve, or change.</p>
+          <h3>User consequence</h3><p>Product effects on users or accounts, including other users and shared accounts.</p>
         </div>
         <div>
-          <h3>Persona consistency</h3><p>How well the answer fits the supplied profile and scenario.</p>
-          <h3>Conversation consistency</h3><p>How well the answer fits earlier turns, allowing for new information.</p>
-          <h3>Human likeness</h3><p>How naturally the answer reads as part of the interview.</p>
+          <h3>Persona consistency</h3><p>Fits the supplied profile and scenario.</p>
+          <h3>Conversation consistency</h3><p>Fits earlier turns and accounts for new information.</p>
+          <h3>Human likeness</h3><p>Sounds natural in the interview.</p>
         </div>
         <div>
-          <h3>Contextual responsiveness</h3><p>How directly the answer addresses the question and the situation shown.</p>
-          <h3>Journey adherence</h3><p>Separate check for cue fit, transitions, and retained product feedback.</p>
-          <h3>Factual flags</h3><p>Factual concerns are recorded separately from ratings.</p>
+          <h3>Contextual responsiveness</h3><p>Directly addresses the question and situation shown.</p>
+          <h3>Journey adherence</h3><p>Separate check of cue fit, transitions, and retained product feedback.</p>
+          <h3>Factual flags</h3><p>Factual concerns flagged separately from ratings.</p>
         </div>
       </div>
     </section>
   </div>`;
-}
-
-function printMethods() {
-  const h = methodData.human;
-  return `<h2>Study coverage and limits</h2>
-    <p><strong>5 personas × 4 products × 3 profile versions.</strong> Profiles were full, short with demographics, or work and habits only. 56 of 60 planned sets were complete.</p>
-    <p>448 interview and 3,136 answer comparisons per judge. One generation per condition, seven answers per interview, and eight comparisons per baseline. Logs identify Azure GPT-4o for 486 of 504 interviews.</p>
-    <p><strong>Judge models.</strong> Claude (${methodData.judges[0]}) and GPT (${methodData.judges[1]}).</p>
-    <p><strong>Profile check.</strong> GPT’s cash flow consequence gain became ${signed(stats(fullBios(cashFlowRows),'G','consequence').delta,3)} in full biographies. Wellness stayed positive in that subset for both judges, and Claude’s larger gains there were in subscriptions and sexual health.</p>
-    <p><strong>Human overlap.</strong> 55 subscription comparisons, one persona and one biography. Mean consequence change: human ${signed(h.delta.H.consequence,3)}, Claude ${signed(h.delta.C.consequence,3)}, GPT ${signed(h.delta.G.consequence,3)} on those same pairs. Median human change: 0.</p>`;
 }
 
 function productImplications() {
@@ -1427,10 +1419,10 @@ function renderPrint() {
   <div class="paper-columns paper-quantitative">
     <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
     <div class="paper-column results-column"><section class="panel">${featuredQuestionResults()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${printMethods()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
+    <div class="paper-column results-column"><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
   </div>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
-    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} The examples suggest prototype tests for real users.</p></div>
+    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} Each pair suggests a prototype test with real users.</p></div>
     <div class="paper-columns aligned-pairs">${selectedExamples(false).join('')}</div>
   </section>
   <div class="paper-footer"><p>Experiment Studio evaluation snapshot · ${data.retrieved}</p></div>`;
@@ -1515,7 +1507,7 @@ function productActionableRows() {
 function actionableComparison(titleId) {
   const totals = actionableTransitions(data.runs);
   return `<div class="actionable-definition"><h2 id="${titleId}">More answers met the actionable cutoff</h2>
-    <p>Exploratory cutoff requires at least 2 out of 3 from both judges on user consequence and product insight. ${actionableNumber(totals.n)} matched answer comparisons.</p></div>
+    <p>Exploratory cutoff · both judges scored user consequence and product insight at least 2 out of 3. ${actionableNumber(totals.n)} matched answer comparisons.</p></div>
     ${actionableSummary(totals)}
     <div class="actionable-product-strip"><p>By product · baseline → grounded</p>
       <dl class="actionable-products">${productActionableRows().map(([label,counts])=>`<div><dt>${esc(label)}</dt><dd>${actionableShare(counts,counts.lost)} → ${actionableShare(counts,counts.gained)}</dd></div>`).join('')}</dl>
