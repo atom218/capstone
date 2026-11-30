@@ -424,8 +424,9 @@
   .actionable-axis,.actionable-track{margin-inline:.43rem}
   .actionable-axis>span:not(:first-child):not(:last-child){display:none}
 }
-.wellness-tradeoff{margin:.7rem 0;padding:.5rem .65rem;background:#f1f6f4;border-radius:.35rem;color:var(--ink)}
-.tradeoff-values{display:flex;flex-wrap:wrap;gap:.2rem .7rem;margin-top:.14rem}
+.wellness-tradeoff{margin:.7rem 0 0;padding:.5rem .65rem;background:#f1f6f4;border-radius:.35rem;color:var(--ink)}
+.wellness-tradeoff>p span{color:var(--muted);font-size:.82em;margin-left:.3em}
+.tradeoff-values{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:.18rem}
 .tradeoff-values p{font-size:.87rem;font-variant-numeric:tabular-nums}
 .tradeoff-values span{white-space:nowrap}
 .actionable-table{min-width:35rem}
@@ -449,7 +450,6 @@
 .rubric-breakdown p+h3{margin-top:.35rem}
 .rubric-breakdown p{font-size:.86rem;line-height:1.27}
 .persona-illustration{display:grid;grid-template-columns:1fr 2.05fr;gap:.38rem;margin:.62rem 0 0}
-.persona-illustration figcaption{grid-column:1/-1;color:var(--muted);font-size:.72rem;line-height:1.15}
 .persona-condition{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.38rem;padding:.23rem .42rem;background:#eef0ed;border-radius:.4rem}
 .persona-condition.grounded{grid-template-columns:auto minmax(0,.76fr) minmax(0,1.24fr);background:#dcefe7}
 .persona-condition img{display:block;width:auto;height:5rem;object-fit:contain}
@@ -476,8 +476,7 @@
   .rubric-breakdown h3{font-size:.76rem;margin-bottom:.035rem}
   .rubric-breakdown p+h3{margin-top:.17rem}
   .study-opening .rubric-breakdown p{font-size:calc(.69rem + 1pt);line-height:1.16}
-  .persona-illustration{margin-top:.22rem;row-gap:.12rem}
-  .persona-illustration figcaption{font-size:.6rem}
+  .persona-illustration{margin-top:.22rem}
   .persona-condition{padding:.12rem .34rem;border-radius:.22rem}
   .persona-condition img{height:6.25rem}
   .persona-condition strong{font-size:1.15em}
@@ -503,10 +502,9 @@
   .paper-featured .pair-screen figcaption,.paper-featured .pair-pattern-score p{font-size:.73rem}
   .paper-featured .answer p{font-size:.98rem;line-height:1.23}
   .paper-featured .answer strong{font-size:.93rem}
-  .paper-quantitative .wellness-tradeoff{margin:.17rem 0;padding:.13rem .24rem;border-radius:.15rem}
-  .paper-quantitative .wellness-tradeoff p{font-size:.69rem;line-height:1.15}
-  .paper-quantitative .tradeoff-values{margin-top:.08rem;gap:.08rem .47rem}
-  .paper-quantitative .tradeoff-values p+p{margin-top:0}
+  .paper-actionable-chart .wellness-tradeoff{display:flex;flex-wrap:wrap;align-items:baseline;gap:.16rem .72rem;margin:.28rem 0 0;padding:.2rem .32rem;border-radius:.18rem;font-size:.82rem}
+  .paper-actionable-chart .tradeoff-values{margin:0;gap:.1rem .6rem}
+  .paper-actionable-chart .tradeoff-values p{font-size:inherit}
   .paper-prototype{margin:.16rem 0 0;padding:.18rem .25rem;border-left:.09rem solid #73a89b;background:#edf5f3;border-radius:.15rem}
   .paper-featured .paper-prototype{font-size:.73rem;line-height:1.18}
   .paper-detail-to-preserve{margin-top:.14rem;padding:.14rem .19rem;border:1px solid #e2cec0;border-radius:.2rem;background:#fbf1e8;break-inside:avoid}
@@ -1101,16 +1099,20 @@ function cueAverage(product, cue, j, c) {
   return stats(data.runs.filter(r=>r.product===product&&r.cue===cue),j,c).delta;
 }
 
-function gridSection() {
-  const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
-  return `<h2>Score changes by product and criterion</h2><p>Mean change and baseline → grounded scores across all seven questions. Values rounded independently.</p>${resultGrid()}
-  <div class="wellness-tradeoff"><p><strong>Mental wellness trade-off.</strong> Both judges saw clearer user consequences and less specific feedback.</p>
+function wellnessTradeoff() {
+  return `<div class="wellness-tradeoff">
+    <p><strong>Mental wellness trade-off</strong> <span>Mean score change from baseline (0–3 rubric)</span></p>
     <div class="tradeoff-values">${judges.map(([judge,name,cls])=>{
       const consequence = stats(wellnessRows,judge,'consequence').delta;
       const specificity = stats(wellnessRows,judge,'specificity').delta;
-      return `<p><b class="judge-name ${cls}">${name}</b> <span>Consequence ${signed(consequence)}</span> · <span>Specificity ${signed(specificity)}</span></p>`;
+      return `<p><b class="judge-name ${cls}">${name}</b> <span>User consequence <b class="gain">${signed(consequence)}</b></span> · <span>Specificity <b class="loss">${signed(specificity)}</b></span></p>`;
     }).join('')}</div>
-  </div>
+  </div>`;
+}
+
+function gridSection() {
+  const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
+  return `<h2>Score changes by product and criterion</h2><p>Mean change and baseline → grounded scores across all seven questions. Values rounded independently.</p>${resultGrid()}
   <div class="reading-notes"><p><strong>Subscription specificity ceiling.</strong> GPT gave ${ceiling}/${total} distinct baseline answers 3/3.</p></div>`;
 }
 
@@ -1391,7 +1393,6 @@ function studyOpening() {
             ${journeyCurve('C1',[])}
           </div>
         </div>
-        <figcaption>Caricatures illustrate the two prompting conditions.</figcaption>
       </figure>
     </section>
     <section class="panel">
@@ -1435,7 +1436,7 @@ function productImplications() {
 function renderPrint() {
   $('print-sheet').innerHTML = `<div class="hero"><p class="poster-study-name">Accenture × Northwestern University · Capstone research</p><h1 id="poster-title">${researchHeadline}</h1><p>${researchSummary}</p></div>
   ${studyOpening()}
-  <section class="panel paper-actionable-chart" aria-labelledby="paper-actionable-title">${actionableChart('paper-actionable-title')}</section>
+  <section class="panel paper-actionable-chart" aria-labelledby="paper-actionable-title">${actionableChart('paper-actionable-title')}${wellnessTradeoff()}</section>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
     <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} Each pair suggests a prototype test with real users.</p></div>
     <div class="paper-columns aligned-pairs">${selectedExamples(false).join('')}</div>
@@ -1646,7 +1647,7 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('hashchange',route);
 $('dashboard-study-design').innerHTML = studyDesign();
-$('dashboard-actionable').innerHTML = actionableChart('dashboard-actionable-title');
+$('dashboard-actionable').innerHTML = actionableChart('dashboard-actionable-title')+wellnessTradeoff();
 $('dashboard-score-grid').innerHTML = gridSection()+`<details class="details"><summary>Other rubric dimensions and sensitivity checks</summary>${checksSection()}</details>`;
 $('dashboard-signals').innerHTML = qualitativeFindings();
 $('dashboard-journey-patterns').innerHTML = signalSection(true);
