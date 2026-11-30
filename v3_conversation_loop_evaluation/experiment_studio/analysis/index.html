@@ -368,6 +368,21 @@
   .actionable-stats>div:first-child{grid-column:1/-1}
 }
 
+.study-opening{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.study-opening h2{font-size:1.15rem;margin-bottom:.35rem}
+.study-opening p+p{margin-top:.35rem}
+#study-opening{margin:1rem 0}
+@media screen and (max-width:950px){
+  .study-opening{grid-template-columns:1fr;gap:.55rem}
+}
+@media print{
+  .study-opening{grid-template-columns:1fr 1.18fr 1fr;gap:.35rem;break-inside:avoid}
+  .study-opening .panel{padding:.26rem .42rem;background:#f5f9f8;border-radius:.28rem}
+  .study-opening h2{font-size:1rem;margin-bottom:.14rem}
+  .study-opening p{font-size:.75rem;line-height:1.17}
+  .study-opening p+p{margin-top:.14rem}
+}
+
 @media print{
   .paper-actionable{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:.55rem;padding:.28rem .52rem;background:#f3f8f6;break-inside:avoid}
   .paper-actionable h2{font-size:.94rem;margin-bottom:.09rem}
@@ -402,6 +417,7 @@
   </section>
   <section id="results" class="view" aria-labelledby="results-title" hidden>
     <div id="hero" class="hero"></div>
+    <div id="study-opening"></div>
     <section class="panel results-panel distribution-panel" aria-labelledby="chart-title">
       <div class="section-bar"><div><h2 id="chart-title">Quantitative findings across four products</h2><p id="distribution-caption"></p></div></div>
       <div class="filters" id="chart-filters"></div>
@@ -1143,15 +1159,34 @@ function methodsSupplement() {
     <section class="panel"><h2>Subscription specificity ceiling across the study</h2>${transitionGrids('subscription-management','specificity',allQuestions,'all seven questions · all eight configurations',`GPT scored ${ceiling}/${total} distinct baseline answers at 3. The other ${total-ceiling} baselines started at 2 and rose to 3 in all ${counts[2][3]} comparisons that reused them.`)}<p><a href="#contributions">See the contribution matrix and the underlying cases</a> · <a href="#results">See the detailed brief-versus-detailed comparison</a></p></section>`;
 }
 
+function studyOpening() {
+  return `<div class="study-opening">
+    <section class="panel">
+      <h2>Problem and research question</h2>
+      <p>Product teams need to decide what to build. User interviews, usability tests and focus groups inform that choice, but recruiting and running sessions takes time and budget. Prior studies found that synthetic respondents can give generic answers and miss variation seen in human responses. <a href="https://www.gov.uk/service-manual/user-research/plan-user-research-for-your-service">GOV.UK</a> · <a href="https://doi.org/10.1017/pan.2024.5">Bisbee et al.</a> · <a href="https://www.cambridge.org/core/journals/proceedings-of-the-design-society/article/can-llmdriven-synthetic-participants-help-user-research-a-case-study-in-designing-augmented-reality-for-education/27F86D08049C21D27721E4229646393E">Design case study</a></p>
+      <p><strong>Can cues from human emotional trajectories make synthetic feedback more useful for early product testing?</strong></p>
+    </section>
+    <section class="panel">
+      <h2>Study design and generation</h2>
+      <p>We used five synthetic personas from NVIDIA Nemotron-Personas-USA across four products. We selected four trajectories from sentiment and emotion labels in a screened pool of 1,279 CMU-MOSEI recordings. The full dataset has 3,228 videos and 23,453 annotated segments. <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-USA">NVIDIA</a> · <a href="https://aclanthology.org/P18-1208/">CMU-MOSEI</a></p>
+      <p>A language model generated each interview turn by turn, using the same seven questions and three screens within each matched set. The baseline used no journey cues. Eight grounded versions used the four trajectories in brief or detailed form.</p>
+    </section>
+    <section class="panel">
+      <h2>Evaluation rubric</h2>
+      <p>Claude and GPT each rated answers from 0 (no evidence) to 3 (strongest evidence). We compare baseline and grounded scores separately for each judge.</p>
+      <p><strong>Specificity.</strong> How precisely the answer identifies a product need, feature, benefit or problem.<br>
+      <strong>Product insight.</strong> What the team could investigate, preserve or change based on the answer.<br>
+      <strong>User consequence.</strong> How the product point affects any relevant user or account, including other users and shared accounts.</p>
+    </section>
+  </div>`;
+}
+
 function printMethods() {
   const h = methodData.human;
-  return `<h2>Study design and limits</h2>
-    <p><strong>5 personas × 4 products × 3 profile versions.</strong> Profiles were full, short with demographics, or work and habits only. 56 of 60 planned sets were complete. Each set matched one baseline without journey cues to eight grounded interviews (four journeys × two cue formats). Both arms saw the same seven prompts and three screens.</p>
+  return `<h2>Study coverage and limits</h2>
+    <p><strong>5 personas × 4 products × 3 profile versions.</strong> Profiles were full, short with demographics, or work and habits only. 56 of 60 planned sets were complete.</p>
     <p>448 interview and 3,136 answer comparisons per judge. One generation per condition, seven answers per interview, and eight comparisons per baseline. Logs identify Azure GPT-4o for 486 of 504 interviews.</p>
-    <p><strong>Scoring.</strong> Claude (${methodData.judges[0]}) and GPT (${methodData.judges[1]}) rated each answer from 0 (no evidence of the criterion) to 3 (strongest evidence). Original requests were unavailable to verify blinding.</p>
-    <p><strong>Specificity.</strong> How precisely the answer identifies a product need, feature, benefit or problem.<br>
-    <strong>Product insight.</strong> What the team could investigate, preserve or change based on the answer.<br>
-    <strong>User consequence.</strong> How the product point affects any relevant user or account, including other users and shared accounts.</p>
+    <p><strong>Judge models.</strong> Claude (${methodData.judges[0]}) and GPT (${methodData.judges[1]}). Original requests were unavailable to verify blinding.</p>
     <p><strong>Profile check.</strong> GPT’s cash flow consequence gain became ${signed(stats(fullBios(cashFlowRows),'G','consequence').delta,3)} in full biographies. Wellness stayed positive in that subset for both judges, and Claude’s larger gains there were in subscriptions and sexual health.</p>
     <p><strong>Human overlap.</strong> 55 subscription comparisons, one persona and one biography. Mean consequence change: human ${signed(h.delta.H.consequence,3)}, Claude ${signed(h.delta.C.consequence,3)}, GPT ${signed(h.delta.G.consequence,3)} on those same pairs. Median human change: 0.</p>`;
 }
@@ -1173,13 +1208,14 @@ function printActionableFeedback() {
 
 function renderPrint() {
   $('print-sheet').innerHTML = `<div class="hero"><p class="poster-study-name">Accenture × Northwestern University · Capstone research</p><h1 id="poster-title">${researchHeadline}</h1><p>${researchSummary}</p></div>
+  ${studyOpening()}
   <section class="panel paper-distribution"><div class="paper-distribution-head"><h2>Quantitative findings across four products</h2><p>${distributionCaption('consequence',0)}</p></div>
     ${pairedDistribution(products,data.runs,'consequence',allQuestions)}${overallDistributionNote()}</section>
   ${printActionableFeedback()}
   <div class="paper-columns paper-quantitative">
     <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${featuredQuestionResults()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${printMethods()}</section></div>
+    <div class="paper-column results-column"><section class="panel">${featuredQuestionResults()}</section></div>
+    <div class="paper-column results-column"><section class="panel">${printMethods()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
   </div>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
     <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} The examples suggest prototype tests for real users.</p></div>
@@ -1346,6 +1382,7 @@ function route() {
 
 renderProductFindings();
 $('hero').innerHTML = hero('results-title');
+$('study-opening').innerHTML = studyOpening();
 $('overall-distribution-note').innerHTML = overallDistributionNote();
 $('chart-filters').innerHTML = `<label class="select-label">Criterion<select id="criterion-filter">${criteria.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label><label class="select-label">Grounding configuration<select id="cue-filter"><option value="all">All eight configurations</option>${Object.entries(cueNames).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label class="select-label">Product<select id="distribution-product"><option value="all">All four products</option>${products.map(([p,n])=>`<option value="${p}">${n}</option>`).join('')}</select></label><label class="select-label">Question<select id="distribution-question"></select></label>`;
 $('chart-filters').addEventListener('change',renderResults);
