@@ -367,6 +367,20 @@
   .actionable-stats{grid-template-columns:1fr 1fr}
   .actionable-stats>div:first-child{grid-column:1/-1}
 }
+
+@media print{
+  .paper-actionable{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:.55rem;padding:.28rem .52rem;background:#f3f8f6;break-inside:avoid}
+  .paper-actionable h2{font-size:.94rem;margin-bottom:.09rem}
+  .paper-actionable p,.paper-actionable .actionable-stats dt{font-size:.68rem;line-height:1.16;color:var(--muted)}
+  .paper-actionable .actionable-stats{margin:0;gap:.21rem;grid-template-columns:1.36fr 1fr 1fr}
+  .paper-actionable .actionable-stats>div{padding:.18rem .28rem;border-radius:.16rem}
+  .paper-actionable .actionable-stats dd{font-size:1.24rem;white-space:nowrap}
+  .paper-prototype{margin:.16rem 0 0;padding:.18rem .25rem;border-left:.09rem solid #73a89b;background:#edf5f3;border-radius:.15rem}
+  .paper-featured .paper-prototype{font-size:.73rem;line-height:1.18}
+  .paper-detail-to-preserve{display:flex;align-items:baseline;gap:.45rem;padding:.22rem .46rem;border:1px solid #e2cec0;border-radius:.24rem;background:#fbf1e8;break-inside:avoid}
+  .paper-detail-to-preserve h3{font-size:.78rem;white-space:nowrap;color:#773b25}
+  .paper-detail-to-preserve p{font-size:.73rem;line-height:1.2}
+}
 </style>
 </head>
 <body>
@@ -1148,23 +1162,41 @@ function productImplications() {
     <p class="paper-fine">These hypotheses come from selected synthetic answer pairs.</p>`;
 }
 
+function printActionableFeedback() {
+  const totals = actionableTransitions(data.runs);
+  return `<section class="panel paper-actionable" aria-labelledby="paper-actionable-title">
+    <div><h2 id="paper-actionable-title">More answers met the actionable cutoff</h2>
+    <p>An answer meets this exploratory cutoff when both judges score user consequence and product insight at least 2 out of 3. ${actionableNumber(totals.n)} matched answer comparisons.</p></div>
+    ${actionableSummary(totals)}
+  </section>`;
+}
+
 function renderPrint() {
   $('print-sheet').innerHTML = `<div class="hero"><p class="poster-study-name">Accenture × Northwestern University · Capstone research</p><h1 id="poster-title">${researchHeadline}</h1><p>${researchSummary}</p></div>
   <section class="panel paper-distribution"><div class="paper-distribution-head"><h2>Quantitative findings across four products</h2><p>${distributionCaption('consequence',0)}</p></div>
     ${pairedDistribution(products,data.runs,'consequence',allQuestions)}${overallDistributionNote()}</section>
+  ${printActionableFeedback()}
   <div class="paper-columns paper-quantitative">
     <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
     <div class="paper-column results-column"><section class="panel">${featuredQuestionResults()}</section><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
     <div class="paper-column results-column"><section class="panel">${printMethods()}</section></div>
   </div>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
-    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} These selected examples illustrate gains at different stages.</p></div>
+    <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} The examples suggest prototype tests for real users.</p></div>
     <div class="paper-columns">
-      ${selectedExamples(false).map((example,i)=>`<div class="paper-column evidence-column">
-        <section class="panel paper-featured">${example}</section>
-        ${i===2?`<section class="panel">${productImplications()}</section>`:''}
-      </div>`).join('')}
+      ${selectedExamples(false).map((example,i)=>{
+        const {posterTask} = prototypeTests.find(test=>test.run===featuredExamples[i].item.run);
+        return `<div class="paper-column evidence-column">
+          <section class="panel paper-featured">${example}
+            <p class="paper-prototype"><strong>What to test.</strong> ${esc(posterTask)}</p>
+          </section>
+        </div>`;
+      }).join('')}
     </div>
+    <aside class="paper-detail-to-preserve" aria-labelledby="preserve-alert-threshold">
+      <h3 id="preserve-alert-threshold">A detail to preserve · Cash-alert thresholds</h3>
+      <p>In cash flow Q7 (C3 brief), the baseline names “setting specific alert thresholds.” The grounded answer warns about alert overload and drops that control. Both judges scored specificity <strong>3 → 2</strong> for this pair.</p>
+    </aside>
   </section>
   <div class="paper-footer"><p>Data: Experiment Studio · ${data.retrieved}. Supplement: <a href="${methodsUrl}">${methodsUrl}</a></p><p>Visualization sources · <a href="https://doi.org/10.1371/journal.pbio.1002128">Weissgerber et al. (2015)</a> · <a href="https://doi.org/10.1002/sim.6559">Lyles et al. (2015)</a> · <a href="https://doi.org/10.1370/afm.1865">Guetterman et al. (2015)</a>.</p></div>`;
 }
@@ -1177,6 +1209,7 @@ const prototypeTests = [
     evidence: 'The grounded answer checks whether the bill can be deferred or paid in installments without penalties, and raises short-term financing as another option.',
     prototype: 'Show which bills can move, the cost of each option, and what happens to the projected cash balance.',
     task: 'A customer payment is late. Which bill would you move, if any, and why?',
+    posterTask: 'Can owners compare costs and choose which bill to move?',
   },
   {
     run: 'victoria_C4_sub_fine_short_demographics#6',
@@ -1184,6 +1217,7 @@ const prototypeTests = [
     evidence: 'A user managing shared accounts or several subscriptions may still check manually when the provider has not confirmed cancellation.',
     prototype: 'Show “Request sent” and “Provider confirmed” as separate states, with a next step for unconfirmed requests.',
     task: 'Look at this status. Is the subscription cancelled, and do you need to do anything?',
+    posterTask: 'Can users tell if the cancellation is confirmed or still pending?',
   },
   {
     run: 'amelia_C2_wellness_fine_short_behavioral#2',
@@ -1191,6 +1225,7 @@ const prototypeTests = [
     evidence: 'The grounded answer asks how the app will use the information. She may skip the check-in if sharing it brings no clear benefit.',
     prototype: 'Explain what extra detail would change in the app before asking for it. Keep the option to skip visible.',
     task: 'Choose what you would share. What do you expect the app to do with it?',
+    posterTask: 'Can users decide what to share after seeing how the app will use it?',
   },
   {
     run: 'amelia_C3_sexual_fine_short_behavioral#3',
@@ -1198,6 +1233,7 @@ const prototypeTests = [
     evidence: 'The grounded answer asks whether insurance or anyone else might be notified. Uncertainty could make the user postpone booking.',
     prototype: 'Explain who may be notified and when, before the person selects a consultation.',
     task: 'Tell us who might be contacted if you book, and whether that changes what you would do.',
+    posterTask: 'Can users tell who might be notified before they book?',
   },
 ];
 
@@ -1223,26 +1259,32 @@ function actionableTransitions(rows) {
   return {...counts,n:rows.length*allQuestions.length};
 }
 
+const actionableNumber = n => n.toLocaleString('en-US');
+
+function actionableShare(counts, crossings) {
+  return `${(100*(counts.retained+crossings)/counts.n).toFixed(1)}%`;
+}
+
+function actionableSummary(totals) {
+  return `<dl class="actionable-stats">
+    <div><dt>Share meeting the cutoff · baseline → grounded</dt><dd>${actionableShare(totals,totals.lost)} → ${actionableShare(totals,totals.gained)}</dd></div>
+    <div class="gain-stat"><dt>Started meeting the cutoff</dt><dd>${actionableNumber(totals.gained)}</dd></div>
+    <div class="loss-stat"><dt>Fell below the cutoff</dt><dd>${actionableNumber(totals.lost)}</dd></div>
+  </dl>`;
+}
+
 function actionableFeedbackView() {
-  const number = n => n.toLocaleString('en-US');
-  const pct = (n,total) => `${(100*n/total).toFixed(1)}%`;
   const totals = actionableTransitions(data.runs);
-  const baseline = counts => pct(counts.retained+counts.lost,counts.n);
-  const grounded = counts => pct(counts.retained+counts.gained,counts.n);
   const rows = [['All products',totals],...products.map(([p,label])=>[
     label,actionableTransitions(data.runs.filter(run=>run.product===p)),
   ])];
   return `<h2 id="actionable-title">How often feedback became actionable</h2>
     <p>For this exploratory cutoff, an answer qualifies when both Claude and GPT give it at least 2 out of 3 for both user consequence and product insight.</p>
-    <dl class="actionable-stats">
-      <div><dt>Share meeting the cutoff</dt><dd>${baseline(totals)} → ${grounded(totals)}</dd></div>
-      <div class="gain-stat"><dt>Crossed above the cutoff</dt><dd>${number(totals.gained)}</dd></div>
-      <div class="loss-stat"><dt>Fell below the cutoff</dt><dd>${number(totals.lost)}</dd></div>
-    </dl>
+    ${actionableSummary(totals)}
     <div class="table-scroll" tabindex="0" role="region" aria-label="Actionable feedback by product">
       <table class="study-grid actionable-table">
         <thead><tr><th scope="col">Product</th><th scope="col">Matched pairs</th><th scope="col">Baseline</th><th scope="col">Grounded</th><th scope="col">Became actionable</th><th scope="col">Fell below</th></tr></thead>
-        <tbody>${rows.map(([label,c])=>`<tr><th scope="row">${esc(label)}</th><td>${number(c.n)}</td><td>${baseline(c)}</td><td>${grounded(c)}</td><td class="gain">${number(c.gained)}</td><td class="loss">${number(c.lost)}</td></tr>`).join('')}</tbody>
+        <tbody>${rows.map(([label,c])=>`<tr><th scope="row">${esc(label)}</th><td>${actionableNumber(c.n)}</td><td>${actionableShare(c,c.lost)}</td><td>${actionableShare(c,c.gained)}</td><td class="gain">${actionableNumber(c.gained)}</td><td class="loss">${actionableNumber(c.lost)}</td></tr>`).join('')}</tbody>
       </table>
     </div>
     <p class="reading-notes">Shares use all seven questions and eight grounding configurations for each complete matched set. The same baseline is reused across configurations. “Actionable” here refers to the rubric cutoff. These are scores on synthetic answers.</p>`;
