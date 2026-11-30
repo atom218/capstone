@@ -79,7 +79,7 @@
   .paper-featured .featured-pairs{display:block;margin:.2rem 0}
   .paper-featured .featured-pair{padding:.27rem 0;border:0;border-top:1px solid var(--line);border-radius:0}
   .paper-featured .pair-legend{font-size:.73rem;line-height:1.2}
-  .paper-featured .pair-context{grid-template-columns:.82fr 1.18fr;gap:.25rem;margin:.19rem 0}
+  .paper-featured .pair-context{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:.25rem;margin:.19rem 0}
   .paper-featured .pair-question{padding-left:.25rem}
   .paper-featured .pair-question p{font-size:.72rem;line-height:1.22}
   .paper-featured .pair-question p+p{margin-top:.15rem}
@@ -327,9 +327,10 @@
 .question-score-grid th[scope=row]{font-weight:540}
 .pair-grounding-check{margin:.45rem 0;color:var(--muted)}
 .pair-grounding-check p{font-size:.85rem}
-.pair-with-screen{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:.65rem;margin:.55rem 0}
-.pair-with-screen .pair-context,.pair-with-screen .pair-summary{grid-template-columns:minmax(0,1fr);gap:.28rem;margin-top:0}
-.pair-with-screen .pair-context>.pair-question{grid-row:1;margin-top:0}
+.pair-prompt-with-screen{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:.46rem}
+.pair-prompt-with-screen .pair-question{margin-top:0}
+.pair-pattern-score{color:var(--muted);font-size:.82rem;line-height:1.23;margin:.35rem 0}
+.pair-pattern-score span{white-space:nowrap}
 .pair-screen{margin:0;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:.35rem;padding:.35rem}
 .pair-screen-art{display:block;position:relative}
 .pair-screen img{display:block;width:100%;height:auto;border-radius:.22rem}
@@ -346,20 +347,18 @@
 .pair-screen-dialog form{float:right;margin:.1rem 0 .5rem .7rem}
 .pair-screen-dialog h2{font-size:1.2rem;margin-bottom:.6rem}
 .pair-screen-dialog img{display:block;clear:both;max-width:100%;height:auto}
-@media screen and (max-width:560px){.pair-with-screen{grid-template-columns:1fr}}
+@media screen and (max-width:420px){.pair-prompt-with-screen{grid-template-columns:1fr}.pair-screen{max-width:16rem}}
 @media print{
   .paper-quantitative .question-score-grid th[scope=row]{width:53%;font-size:.71rem;line-height:1.13}
   .paper-quantitative .question-score-grid th,.paper-quantitative .question-score-grid td{padding-block:.09rem}
   .paper-featured .pair-grounding-check{margin:.14rem 0}
   .paper-featured .pair-grounding-check p{font-size:.64rem;line-height:1.17}
   .paper-featured .pair-grounding-check p+p{margin-top:.05rem}
-  .paper-qualitative .paper-columns{grid-template-columns:1.12fr 1fr .95fr 1.13fr}
-  .paper-featured .pair-with-screen{grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);gap:.2rem;margin:.15rem 0}
-  .paper-featured .pair-with-screen .pair-context{grid-template-columns:1fr;gap:.07rem;margin:0}
-  .paper-featured .pair-with-screen .marked-journey{display:grid;grid-template-columns:.95fr 1fr;align-items:center;gap:0 .12rem;padding:.1rem .14rem}
-  .paper-featured .pair-with-screen .marked-journey figcaption{grid-column:1/-1}
-  .paper-featured .pair-with-screen .journey-curve{grid-row:2/span 2}
-  .paper-featured .pair-with-screen .reference-readout,.paper-featured .pair-with-screen .cue-delivery{font-size:.59rem}
+  .paper-qualitative .paper-columns{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .paper-featured .pair-prompt-with-screen{gap:.16rem}
+  .paper-featured .pair-pattern-score{margin:.13rem 0}
+  .paper-featured .pair-pattern-score p{font-size:.64rem;line-height:1.17}
+  .paper-featured .pair-pattern-score p+p{margin-top:.04rem}
   .paper-featured .pair-screen{padding:.12rem;border-radius:.18rem}
   .paper-featured .pair-screen figcaption{font-size:.67rem;margin-top:.10rem}
 }
@@ -756,18 +755,18 @@ function pairContent(item, pattern, options = {}) {
   const changes = featuredChanges[item.run] || [['What changed',item.change]];
   const loss = changes[0][0]==='Lost';
   const question = `<div class="pair-question"><p><strong>Q${item.q} · ${esc(questionLabel(item.product,item.q))}</strong></p><p>${esc(item.question)}</p></div>`;
-  const context = `${transition?question:''}
+  const screen = pairScreen(item,options.printable);
+  const prompt = screen?`<div class="pair-prompt-with-screen">${question}${screen}</div>`:question;
+  const context = `${transition?prompt:''}
   <div class="pair-context ${transition?'has-transitions':''}">
     ${markedJourney(item.cue,item.q,item.run)}
-    ${transition||question}
+    ${transition||prompt}
   </div>`;
-  const scores = pattern?patternScores(pattern):'';
+  const scores = pattern?patternScores(pattern,true):'';
   const note = `<div class="change-note${loss?' change-loss':''}">${changes.map(([label,description])=>`<p><strong>${label}.</strong> ${esc(description)}</p>`).join('')}${options.showProductQuestion&&item.test?`<p><strong>Product question.</strong> ${esc(item.test)}</p>`:''}</div>`;
-  const screen = pairScreen(item,options.printable);
-  const readout = `${context}${options.leadWithChange?scores:`<div class="${pattern?'pair-summary':''}">${scores}${note}</div>`}${groundingChecks(item)}`;
   return `<p class="case-meta">${data.products[item.product]} · ${people[item.person]} · ${cueNames[item.cue]} · Q${item.q}${options.showBio?` · ${bios[item.bio]}`:''}</p>
-  ${options.leadWithChange?note:''}
-  ${screen?`<div class="pair-with-screen"><div>${readout}</div>${screen}</div>`:readout}
+  ${options.leadWithChange?`${note}${context}${scores}`:`${context}<div class="${pattern?'pair-summary':''}">${scores}${note}</div>`}
+  ${groundingChecks(item)}
   ${pairComparison(item)}`;
 }
 
@@ -1067,14 +1066,22 @@ const wellnessContrast = {p:'mental-wellness', q:7, cue:'C3 coarse', c:'conseque
 const otherPatterns = patterns.slice(3);
 const curveLegend = 'The orange dot marks the question. Shading marks positive source sentiment (−3 to +3).';
 
-function patternScores({p,q,cue,c}) {
+function patternScores({p,q,cue,c}, compact = false) {
   const selected = data.runs.filter(r=>r.product===p&&r.cue===cue);
-  return `<div class="pattern-scores"><p class="pattern-criterion">${criterionLabel(c)} · ${cueNames[cue]} at Q${q} · from baseline · n=${selected.length}</p>
-    <table class="pattern-table"><thead><tr>${judges.map(([,name,cls])=>`<th scope="col" class="${cls} judge-name">${name}</th>`).join('')}</tr></thead><tbody><tr>${judges.map(([j])=>{
-      const s=turnStats(selected,j,c,[q]);
-      const full=turnStats(fullBios(selected),j,c,[q]);
-      return `<td class="delta-cell ${direction(s.delta)}" style="--tint:${Math.min(Math.abs(s.delta)/.9,.68)}"><b>${signedAtPrecision(s.delta)}</b><small>Full bio ${signedAtPrecision(full.delta)}</small></td>`;
-    }).join('')}</tr></tbody></table></div>`;
+  const heading = `${criterionLabel(c)} · ${cueNames[cue]} at Q${q} · from baseline · n=${selected.length}`;
+  const scores = judges.map(([j,name,cls])=>({
+    name, cls,
+    delta:turnStats(selected,j,c,[q]).delta,
+    full:turnStats(fullBios(selected),j,c,[q]).delta,
+  }));
+  if (compact) {
+    return `<div class="pair-pattern-score"><p>${heading}</p>
+      <p>${scores.map(({name,cls,delta,full})=>`<span><b class="${cls} judge-name">${name}</b> ${signedAtPrecision(delta)} (full bio ${signedAtPrecision(full)})</span>`).join(' · ')}</p></div>`;
+  }
+  return `<div class="pattern-scores"><p class="pattern-criterion">${heading}</p>
+    <table class="pattern-table"><thead><tr>${scores.map(({name,cls})=>`<th scope="col" class="${cls} judge-name">${name}</th>`).join('')}</tr></thead><tbody><tr>${scores.map(({delta,full})=>
+      `<td class="delta-cell ${direction(delta)}" style="--tint:${Math.min(Math.abs(delta)/.9,.68)}"><b>${signedAtPrecision(delta)}</b><small>Full bio ${signedAtPrecision(full)}</small></td>`
+    ).join('')}</tr></tbody></table></div>`;
 }
 
 function patternComparison({p,q,cue,c}) {
