@@ -1180,9 +1180,15 @@ function wellnessEvidence(pattern, interactive, leadWithChange) {
 }
 
 function selectedExamples(interactive) {
-  return featuredExamples.map(({item})=>{
+  const [cashFlow, wellness, ...remaining] = featuredExamples;
+  return [wellness, cashFlow, ...remaining].map(({item})=>{
     const pattern = patterns.find(p=>p.proof===item.run);
-    if (interactive) return featuredPair(item,pattern,true,true,{aligned:true});
+    let journeyResult = '';
+    if (item === wellness.item) {
+      const gains = judges.map(([j,name])=>`${signed(cueAverage(item.product,item.cue,j,'consequence'))} ${name}`).join(', ');
+      journeyResult = `<div class="pair-pattern-score"><p><strong>C2 detailed</strong> led mean gains in user consequence across the seven wellness questions (${gains}).</p></div>`;
+    }
+    if (interactive) return featuredPair(item,pattern,true,true,{aligned:true,footer:journeyResult});
     const {posterTask} = prototypeTests.find(test=>test.run===item.run);
     const promptNote = item.product === 'cash-flow-planning' ? `
       <aside class="paper-detail-to-preserve" aria-labelledby="preserve-alert-threshold">
@@ -1190,7 +1196,7 @@ function selectedExamples(interactive) {
         <p>In cash flow Q7 (C3 brief), the baseline names “setting specific alert thresholds.” The grounded answer warns about alert overload and drops that control. Both judges scored specificity <strong>3 → 2</strong> for this pair.</p>
       </aside>` : '';
     return featuredPair(item,pattern,false,true,{aligned:true,promptNote,
-      footer:`<p class="paper-prototype"><strong>What to test.</strong> ${esc(posterTask)}</p>`,
+      footer:`${journeyResult}<p class="paper-prototype"><strong>What to test.</strong> ${esc(posterTask)}</p>`,
     });
   });
 }
