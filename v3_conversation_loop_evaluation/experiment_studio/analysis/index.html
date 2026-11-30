@@ -1407,7 +1407,7 @@ function printMethods() {
   return `<h2>Study coverage and limits</h2>
     <p><strong>5 personas × 4 products × 3 profile versions.</strong> Profiles were full, short with demographics, or work and habits only. 56 of 60 planned sets were complete.</p>
     <p>448 interview and 3,136 answer comparisons per judge. One generation per condition, seven answers per interview, and eight comparisons per baseline. Logs identify Azure GPT-4o for 486 of 504 interviews.</p>
-    <p><strong>Judge models.</strong> Claude (${methodData.judges[0]}) and GPT (${methodData.judges[1]}). Original requests were unavailable to verify blinding.</p>
+    <p><strong>Judge models.</strong> Claude (${methodData.judges[0]}) and GPT (${methodData.judges[1]}).</p>
     <p><strong>Profile check.</strong> GPT’s cash flow consequence gain became ${signed(stats(fullBios(cashFlowRows),'G','consequence').delta,3)} in full biographies. Wellness stayed positive in that subset for both judges, and Claude’s larger gains there were in subscriptions and sexual health.</p>
     <p><strong>Human overlap.</strong> 55 subscription comparisons, one persona and one biography. Mean consequence change: human ${signed(h.delta.H.consequence,3)}, Claude ${signed(h.delta.C.consequence,3)}, GPT ${signed(h.delta.G.consequence,3)} on those same pairs. Median human change: 0.</p>`;
 }
