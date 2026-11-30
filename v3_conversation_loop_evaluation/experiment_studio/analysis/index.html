@@ -447,8 +447,8 @@
 .study-opening p+p{margin-top:.35rem}
 .rubric-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.45rem}
 .rubric-breakdown h3{font-size:.9rem;margin-bottom:.1rem}
-.rubric-breakdown p+h3{margin-top:.35rem}
 .rubric-breakdown p{font-size:.86rem;line-height:1.27}
+.rubric-other{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.35rem}
 .persona-illustration{display:grid;grid-template-columns:1fr 2.05fr;gap:.38rem;margin:.62rem 0 0}
 .persona-condition{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.38rem;padding:.23rem .42rem;background:#eef0ed;border-radius:.4rem}
 .persona-condition.grounded{grid-template-columns:auto minmax(0,.76fr) minmax(0,1.24fr);background:#dcefe7}
@@ -474,7 +474,7 @@
   .study-opening p+p{margin-top:.14rem}
   .rubric-breakdown{gap:.34rem;margin-top:.22rem}
   .rubric-breakdown h3{font-size:.76rem;margin-bottom:.035rem}
-  .rubric-breakdown p+h3{margin-top:.17rem}
+  .rubric-other{padding-top:.18rem}
   .study-opening .rubric-breakdown p{font-size:calc(.69rem + 1pt);line-height:1.16}
   .persona-illustration{margin-top:.22rem}
   .persona-condition{padding:.12rem .34rem;border-radius:.22rem}
@@ -1343,7 +1343,7 @@ function checksSection() {
 
 function studyDesign() {
   return `<h2>Study design</h2><p class="study-question">Does behavioral grounding change the feedback quality of synthetic interviews for particular criteria and products?</p>
-    <div class="study-flow"><div><b>5 personas × 4 products × 3 biographies</b><span>60 planned sets, 56 complete</span></div><div><b>1 baseline without journey cues per set</b><span>Matched persona, product, biography, questions and screens</span></div><div><b>8 grounded interviews per set</b><span>4 emotional journeys × brief or detailed cues</span></div><div><b>448 interview comparisons · 3,136 answer comparisons</b><span>Each judge scored the same pairs on a 0–3 rubric.</span></div></div>
+    <div class="study-flow"><div><b>5 personas × 4 products × 3 biographies</b></div><div><b>1 baseline without journey cues per set</b><span>Matched persona, product, biography, questions and screens</span></div><div><b>8 grounded interviews per set</b><span>4 emotional journeys × brief or detailed cues</span></div><div><b>448 interview comparisons · 3,136 answer comparisons</b><span>Each judge scored the same pairs on a 0–3 rubric.</span></div></div>
     <p><strong>Consequence</strong> captures an expressed effect on any relevant user or account. <strong>Specificity</strong> captures precise, supported detail. <strong>Insight</strong> captures a usable product implication.</p>
     <p>Each condition has one generated interview per set. The 7 questions share an interview, and all 8 grounded conditions reuse its matched baseline. Score differences summarize these ordinal ratings. The comparisons are descriptive.</p>
     <p><a href="#study-methods">Scoring, prompt delivery and missing data</a></p>`;
@@ -1397,30 +1397,26 @@ function studyOpening() {
     </section>
     <section class="panel">
       <h2>Study design and generation</h2>
-      <p>Five <strong>NVIDIA Nemotron-Personas-USA</strong> personas across four products. Detailed synthetic profiles reflect U.S. population statistics and cover demographics, education, work, cultural background, and interests.</p>
-      <p>Four trajectories from 1,279 screened <strong>CMU-MOSEI</strong> recordings. Full dataset · 3,228 videos and 23,453 annotated segments.</p>
-      <p>Seven stages of each real speaker’s recording mapped to seven questions. Human labels informed brief rules and detailed, question-specific mood cues.</p>
-      <p>A language model generated interviews turn by turn. Each set used the same seven questions and three screens, with one baseline without cues and eight grounded versions (four journeys × two formats).</p>
-      <p><strong>56/60 matched sets complete.</strong> Three profile versions per persona. 448 interview comparisons.</p>
+      <p>Five detailed <strong>NVIDIA Nemotron-Personas-USA</strong> personas across four products.</p>
+      <p>Brief and detailed cues from four <strong>CMU-MOSEI</strong> trajectories mapped to seven questions.</p>
+      <p>One baseline and eight grounded interviews per set, using the same questions and screens.</p>
     </section>
     <section class="panel">
       <h2>Evaluation rubric</h2>
-      <p>Claude and GPT rated answers from 0 (no evidence) to 3 (strongest evidence). Findings show specificity, product insight, and user consequence by judge.</p>
+      <p>Claude and GPT rated answers from 0 (no evidence) to 3 (strongest evidence).</p>
       <div class="rubric-breakdown">
         <div>
           <h3>Specificity</h3><p>Precision about a product need, feature, benefit, or problem.</p>
+        </div>
+        <div>
           <h3>Product insight</h3><p>What the team could investigate, preserve, or change.</p>
+        </div>
+        <div>
           <h3>User consequence</h3><p>Product effects on users or accounts, including other users and shared accounts.</p>
         </div>
-        <div>
-          <h3>Persona consistency</h3><p>Fits the supplied profile and scenario.</p>
-          <h3>Conversation consistency</h3><p>Fits earlier turns and accounts for new information.</p>
-          <h3>Human likeness</h3><p>Sounds natural in the interview.</p>
-        </div>
-        <div>
-          <h3>Contextual responsiveness</h3><p>Directly addresses the question and situation shown.</p>
-          <h3>Journey adherence</h3><p>Separate check of cue fit, transitions, and retained product feedback.</p>
-          <h3>Factual flags</h3><p>Factual concerns flagged separately from ratings.</p>
+        <div class="rubric-other">
+          <h3>Other criteria and checks</h3>
+          <p>Persona consistency, conversation consistency, human likeness, and contextual responsiveness. Journey adherence and factual concerns were checked separately.</p>
         </div>
       </div>
     </section>
