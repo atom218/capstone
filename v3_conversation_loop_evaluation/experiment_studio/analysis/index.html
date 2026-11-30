@@ -335,15 +335,58 @@
   .paper-featured .pair-grounding-check p+p{margin-top:.05rem}
   .paper-qualitative .paper-columns{grid-template-columns:1.12fr 1fr .95fr 1.13fr}
 }
+
+.product-jump{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin:1.15rem 0}
+.product-jump a,.product-pair-link{font-size:.92rem;font-weight:680}
+.product-section+.product-section{margin-top:1.5rem}
+.product-section-heading{margin-bottom:.85rem}
+.product-section-heading p,.product-card>.case-meta{color:var(--muted)}
+.product-section-heading p{margin-top:.35rem}
+.product-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.product-card{display:flex;flex-direction:column;gap:.55rem;padding:1.15rem 1.25rem}
+.product-card h2{font-size:1.35rem}
+.product-card h3{font-size:1.15rem}
+.product-pair-link{margin-top:auto;padding-top:.1rem;align-self:flex-start}
+.prototype-task{background:#edf5f3;border-left:3px solid #73a89b;padding:.65rem .8rem;border-radius:.3rem}
+.prototype-task p+p{margin-top:.35rem}
+.actionable-stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:.65rem;margin:1rem 0}
+.actionable-stats>div{padding:.68rem .85rem;background:#eff4f4;border-radius:.35rem}
+.actionable-stats dt{color:var(--muted);font-size:.86rem}
+.actionable-stats dd{margin:.1rem 0 0;font-size:clamp(1.35rem,2.55vw,2.05rem);font-weight:760;line-height:1.2;font-variant-numeric:tabular-nums}
+.actionable-stats .gain-stat{background:#e5f3ed;color:#056257}
+.actionable-stats .loss-stat{background:#faeadf;color:#883b21}
+.actionable-table{min-width:35rem}
+.actionable-table tbody tr:first-child{background:#f1f6f4;font-weight:730}
+.lost-excerpts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.2rem 0}
+.lost-excerpts>div{padding:.62rem .7rem;background:#f4f8f7;border-radius:.3rem;min-width:0}
+.lost-excerpts>div:first-child{background:#f7f0e6}
+.lost-excerpts strong{display:block;font-size:.8rem;color:var(--muted)}
+.lost-excerpts blockquote{margin:.18rem 0 0;font-size:.94rem;overflow-wrap:anywhere}
+@media screen and (max-width:760px){
+  .product-card-grid{grid-template-columns:1fr}
+  .actionable-stats{grid-template-columns:1fr 1fr}
+  .actionable-stats>div:first-child{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
 <header class="masthead no-print">
   <div class="head-inner"><div class="brand">Early product testing <small>Accenture × Northwestern</small></div><button class="button" id="print-poster">Print poster</button></div>
-  <nav class="head-inner tabs" aria-label="Research views"><a href="#results">Quantitative findings</a><a href="#journeys">Qualitative findings</a><a href="#evidence">Answer pairs</a><a href="#contributions">Contributions</a><a href="#study-methods">Study methods</a></nav>
+  <nav class="head-inner tabs" aria-label="Research views"><a href="#product-findings">Product findings</a><a href="#results">Quantitative findings</a><a href="#journeys">Qualitative findings</a><a href="#evidence">Answer pairs</a><a href="#contributions">Contributions</a><a href="#study-methods">Study methods</a></nav>
 </header>
 <main class="shell no-print">
-  <section id="results" class="view" aria-labelledby="results-title">
+  <section id="product-findings" class="view" aria-labelledby="product-findings-title">
+    <div class="intro"><h1 id="product-findings-title">What the product team can test</h1><p>Four prototype hypotheses drawn from matched synthetic answers. Each links to the evidence and gives you a task to try with real users.</p></div>
+    <nav class="product-jump" aria-label="Product findings sections">
+      <a href="#product-findings/prototype-tests">Prototype tests</a>
+      <a href="#product-findings/actionable-feedback">Actionable feedback</a>
+      <a href="#product-findings/details-to-preserve">Lost detail</a>
+    </nav>
+    <section id="prototype-tests" class="product-section" aria-label="Prototype tests" tabindex="-1"></section>
+    <section id="actionable-feedback" class="panel product-section" aria-labelledby="actionable-title" tabindex="-1"></section>
+    <section id="details-to-preserve" class="product-section" aria-labelledby="preserve-title" tabindex="-1"></section>
+  </section>
+  <section id="results" class="view" aria-labelledby="results-title" hidden>
     <div id="hero" class="hero"></div>
     <section class="panel results-panel distribution-panel" aria-labelledby="chart-title">
       <div class="section-bar"><div><h2 id="chart-title">Quantitative findings across four products</h2><p id="distribution-caption"></p></div></div>
@@ -1127,26 +1170,139 @@ function renderPrint() {
 }
 
 
+const prototypeTests = [
+  {
+    run: 'victoria_C1_cashflow_fine_short_demographics#1',
+    title: 'Choose how to cover a late payment',
+    evidence: 'The grounded answer checks whether the bill can be deferred or paid in installments without penalties, and raises short-term financing as another option.',
+    prototype: 'Show which bills can move, the cost of each option, and what happens to the projected cash balance.',
+    task: 'A customer payment is late. Which bill would you move, if any, and why?',
+  },
+  {
+    run: 'victoria_C4_sub_fine_short_demographics#6',
+    title: 'Know when a cancellation is done',
+    evidence: 'A user managing shared accounts or several subscriptions may still check manually when the provider has not confirmed cancellation.',
+    prototype: 'Show “Request sent” and “Provider confirmed” as separate states, with a next step for unconfirmed requests.',
+    task: 'Look at this status. Is the subscription cancelled, and do you need to do anything?',
+  },
+  {
+    run: 'amelia_C2_wellness_fine_short_behavioral#2',
+    title: 'Decide how much to share at check-in',
+    evidence: 'The grounded answer asks how the app will use the information. She may skip the check-in if sharing it brings no clear benefit.',
+    prototype: 'Explain what extra detail would change in the app before asking for it. Keep the option to skip visible.',
+    task: 'Choose what you would share. What do you expect the app to do with it?',
+  },
+  {
+    run: 'amelia_C3_sexual_fine_short_behavioral#3',
+    title: 'Check who might be notified before booking',
+    evidence: 'The grounded answer asks whether insurance or anyone else might be notified. Uncertainty could make the user postpone booking.',
+    prototype: 'Explain who may be notified and when, before the person selects a consultation.',
+    task: 'Tell us who might be contacted if you book, and whether that changes what you would do.',
+  },
+];
+
+const detailsToPreserve = [
+  ['steven_C3_cashflow_coarse_full#6','Custom alert thresholds'],
+  ['amelia_C1_sub_coarse_short_behavioral#3','A lower-cost plan that still works for another user'],
+  ['steven_C2_wellness_coarse_short_behavioral#3','When to choose a short pause versus guided writing'],
+  ['victoria_C2_sexual_coarse_short_behavioral#6','A limit on the personal data requested'],
+];
+
+function actionableTransitions(rows) {
+  const counts = {gained:0,lost:0,retained:0,below:0};
+  for (const run of rows) {
+    for (const q of allQuestions) {
+      const [baseline,grounded] = [0,1].map(arm=>judges.every(([j])=>
+        ['consequence','insight'].every(c=>run.turns[j][c][q-1][arm]>=2)));
+      if (baseline && grounded) counts.retained++;
+      else if (baseline) counts.lost++;
+      else if (grounded) counts.gained++;
+      else counts.below++;
+    }
+  }
+  return {...counts,n:rows.length*allQuestions.length};
+}
+
+function actionableFeedbackView() {
+  const number = n => n.toLocaleString('en-US');
+  const pct = (n,total) => `${(100*n/total).toFixed(1)}%`;
+  const totals = actionableTransitions(data.runs);
+  const baseline = counts => pct(counts.retained+counts.lost,counts.n);
+  const grounded = counts => pct(counts.retained+counts.gained,counts.n);
+  const rows = [['All products',totals],...products.map(([p,label])=>[
+    label,actionableTransitions(data.runs.filter(run=>run.product===p)),
+  ])];
+  return `<h2 id="actionable-title">How often feedback became actionable</h2>
+    <p>For this exploratory cutoff, an answer qualifies when both Claude and GPT give it at least 2 out of 3 for both user consequence and product insight.</p>
+    <dl class="actionable-stats">
+      <div><dt>Share meeting the cutoff</dt><dd>${baseline(totals)} → ${grounded(totals)}</dd></div>
+      <div class="gain-stat"><dt>Crossed above the cutoff</dt><dd>${number(totals.gained)}</dd></div>
+      <div class="loss-stat"><dt>Fell below the cutoff</dt><dd>${number(totals.lost)}</dd></div>
+    </dl>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Actionable feedback by product">
+      <table class="study-grid actionable-table">
+        <thead><tr><th scope="col">Product</th><th scope="col">Matched pairs</th><th scope="col">Baseline</th><th scope="col">Grounded</th><th scope="col">Became actionable</th><th scope="col">Fell below</th></tr></thead>
+        <tbody>${rows.map(([label,c])=>`<tr><th scope="row">${esc(label)}</th><td>${number(c.n)}</td><td>${baseline(c)}</td><td>${grounded(c)}</td><td class="gain">${number(c.gained)}</td><td class="loss">${number(c.lost)}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <p class="reading-notes">Shares use all seven questions and eight grounding configurations for each complete matched set. The same baseline is reused across configurations. “Actionable” here refers to the rubric cutoff. These are scores on synthetic answers.</p>`;
+}
+
+function renderProductFindings() {
+  $('prototype-tests').innerHTML = `<div class="product-card-grid">${prototypeTests.map(test=>{
+    const index = caseIndex[test.run];
+    const item = data.cases[index-1];
+    return `<article class="panel product-card">
+      <p class="case-meta">${data.products[item.product]} · Q${item.q}</p>
+      <h2>${esc(test.title)}</h2><p>${esc(test.evidence)}</p>
+      <div class="prototype-task"><p><strong>Prototype.</strong> ${esc(test.prototype)}</p><p><strong>Ask a participant.</strong> ${esc(test.task)}</p></div>
+      <a class="product-pair-link" href="#evidence/${index}">Read the full answer pair</a>
+    </article>`;
+  }).join('')}</div>`;
+  $('actionable-feedback').innerHTML = actionableFeedbackView();
+  $('details-to-preserve').innerHTML = `<div class="product-section-heading"><h2 id="preserve-title">Useful details grounding lost</h2><p>These selected cases show what to carry forward from the baseline when designing a prototype.</p></div>
+    <div class="product-card-grid">${detailsToPreserve.map(([run,title])=>{
+      const index = caseIndex[run];
+      const item = data.cases[index-1];
+      return `<article class="panel product-card">
+        <p class="case-meta">${data.products[item.product]} · Q${item.q}</p><h3>${esc(title)}</h3>
+        <p>${esc(item.change)}</p>
+        <div class="lost-excerpts">
+          <div><strong>Detail in baseline</strong><blockquote>${esc(item.baselineMark)}</blockquote></div>
+          <div><strong>Grounded wording</strong><blockquote>${esc(item.groundedMark)}</blockquote></div>
+        </div>
+        <a class="product-pair-link" href="#evidence/${index}">Compare the full answers</a>
+      </article>`;
+    }).join('')}</div>`;
+}
+
+
 function route() {
-  const [hash,index='1'] = location.hash.slice(1).split('/');
+  const [hash,detail] = location.hash.slice(1).split('/');
   const aliases = {overview:'results',overall:'results',wellness:'evidence/1',subscriptions:'evidence/3',takeaway:'contributions'};
   if (aliases[hash]) {
     history.replaceState(null,'',`#${aliases[hash]}`);
     return route();
   }
-  const view = ['results','journeys','evidence','contributions','study-methods'].includes(hash) ? hash : 'results';
+  const view = ['product-findings','results','journeys','evidence','contributions','study-methods'].includes(hash) ? hash : 'product-findings';
   document.querySelectorAll('.view').forEach(el => {el.hidden = el.id!==view;});
   document.querySelectorAll('.tabs a').forEach(a => {
     if(a.hash===`#${view}`) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
   if(view==='evidence') {
-    const chosen = Number(index);
+    const chosen = Number(detail);
     evidence(Number.isInteger(chosen)&&chosen>0&&chosen<=data.cases.length?chosen-1:0);
   }
   window.scrollTo(0,0);
+  if (view==='product-findings' && ['prototype-tests','actionable-feedback','details-to-preserve'].includes(detail)) {
+    const section = $(detail);
+    section.scrollIntoView();
+    section.focus({preventScroll:true});
+  }
 }
 
+renderProductFindings();
 $('hero').innerHTML = hero('results-title');
 $('overall-distribution-note').innerHTML = overallDistributionNote();
 $('chart-filters').innerHTML = `<label class="select-label">Criterion<select id="criterion-filter">${criteria.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label><label class="select-label">Grounding configuration<select id="cue-filter"><option value="all">All eight configurations</option>${Object.entries(cueNames).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label class="select-label">Product<select id="distribution-product"><option value="all">All four products</option>${products.map(([p,n])=>`<option value="${p}">${n}</option>`).join('')}</select></label><label class="select-label">Question<select id="distribution-question"></select></label>`;
