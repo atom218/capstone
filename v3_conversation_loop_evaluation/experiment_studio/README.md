@@ -367,24 +367,30 @@ have different numbers of interviews.
 
 ### Research analysis workspace
 
-Open **Analysis** in the sidebar, or add `#analysis` to the Studio URL. It shows
-an unmodified copy of the published November 27 research dashboard, including
-both judges, all question and journey filters, the full annotated answer pairs,
-and the print poster. It uses the same fixed score snapshot as the standalone
-poster. Opening this tab does not save evaluations or change the cloud data.
+Open **Analysis** in the sidebar, or add `#analysis` to the Studio URL. Its
+entry point is `analysis/index.html`, restored from the November 30 checkpoint
+`b130ba6`. It includes **Prototype Tests**, **Actionable Feedback**, and
+**Lost Detail**, alongside both judges' detailed charts, question and journey
+filters, and full answer pairs. **Open poster** links to the separate viewer.
 
-To update it after a new verified analysis release, copy that release's generated
-`index.html`, `pilot.html`, and `speaking-script.html` into `analysis/`. Keep the
-three files from the same release so their in-page links stay valid. The Studio
-build still uses `python3 build_studio.py` for changes to the sidebar or shell.
-
+Update `analysis/index.html` only for an intentional Analysis release. The
+Studio shell build uses `python3 build_studio.py` and leaves this page in place.
 
 ### Poster workspace
 
 Open **Poster** in the sidebar, or add `#poster` to the Studio URL. Use **−**,
-**+**, and **Fit page** to inspect the approved poster, then scroll to pan. The
-viewer can open separately and offers the original PDF for download.
+**+**, and **Fit page** to inspect the approved poster, then scroll to pan.
+The viewer also offers the print PDF for download.
 
-If the poster changes, update `analysis/Behavioral-Grounding.pdf` and regenerate
-`analysis/poster.svg` from the same one-page PDF. The viewer uses a vector image
-so text and charts stay sharp at higher zoom.
+For a poster update, open the standalone `dist/print-poster.html` from the
+poster source project's `python3 build.py` command, then save it as a one-page
+48 × 36 inch PDF. From the Experiment Studio folder, run the poster publisher
+with Poppler's `pdfinfo` and `pdftocairo` available:
+
+```sh
+python3 publish_poster.py /absolute/path/to/approved-poster.pdf
+git add -- analysis/Behavioral-Grounding.pdf analysis/poster.svg
+```
+
+The publisher prepares the PDF and SVG together. Those are the two files to
+commit for a poster-only release.
