@@ -371,6 +371,10 @@
 .study-opening{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
 .study-opening h2{font-size:1.15rem;margin-bottom:.35rem}
 .study-opening p+p{margin-top:.35rem}
+.rubric-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.45rem}
+.rubric-breakdown h3{font-size:.9rem;margin-bottom:.1rem}
+.rubric-breakdown p+h3{margin-top:.35rem}
+.rubric-breakdown p{font-size:.86rem;line-height:1.27}
 .persona-illustration{display:grid;grid-template-columns:1fr 2.05fr;gap:.38rem;margin:.62rem 0 0}
 .persona-illustration figcaption{grid-column:1/-1;color:var(--muted);font-size:.72rem;line-height:1.15}
 .persona-condition{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.38rem;padding:.23rem .42rem;background:#eef0ed;border-radius:.4rem}
@@ -387,14 +391,18 @@
   .study-opening{grid-template-columns:1fr;gap:.55rem}
 }
 @media screen and (max-width:520px){
-  .persona-illustration{grid-template-columns:1fr}
+  .persona-illustration,.rubric-breakdown{grid-template-columns:1fr}
 }
 @media print{
-  .study-opening{grid-template-columns:1.13fr 1.09fr 1fr;gap:.35rem;break-inside:avoid}
+  .study-opening{grid-template-columns:1.13fr .91fr 1.18fr;gap:.35rem;break-inside:avoid}
   .study-opening .panel{padding:.26rem .42rem;background:#f5f9f8;border-radius:.28rem}
   .study-opening h2{font-size:1rem;margin-bottom:.14rem}
   .study-opening p{font-size:.75rem;line-height:1.17}
   .study-opening p+p{margin-top:.14rem}
+  .rubric-breakdown{gap:.34rem;margin-top:.22rem}
+  .rubric-breakdown h3{font-size:.76rem;margin-bottom:.035rem}
+  .rubric-breakdown p+h3{margin-top:.17rem}
+  .study-opening .rubric-breakdown p{font-size:.69rem;line-height:1.16}
   .persona-illustration{margin-top:.22rem;row-gap:.12rem}
   .persona-illustration figcaption{font-size:.6rem}
   .persona-condition{padding:.12rem .34rem;border-radius:.22rem}
@@ -1204,16 +1212,30 @@ function studyOpening() {
     </section>
     <section class="panel">
       <h2>Study design and generation</h2>
-      <p>We used five synthetic personas from <strong>NVIDIA Nemotron-Personas-USA</strong> across four products. We selected four trajectories from sentiment and emotion labels in a screened pool of 1,279 <strong>CMU-MOSEI</strong> recordings. The full dataset has 3,228 videos and 23,453 annotated segments.</p>
+      <p>We used five profiles from <strong>NVIDIA Nemotron-Personas-USA</strong> across four products. These detailed synthetic biographies reflect real U.S. population statistics and describe demographics, education, work, cultural background, and interests.</p>
+      <p>We selected four trajectories from sentiment and emotion labels in a screened pool of 1,279 <strong>CMU-MOSEI</strong> recordings. The full dataset has 3,228 videos and 23,453 annotated segments.</p>
       <p>A language model generated each interview turn by turn, using the same seven questions and three screens within each matched set. The baseline used no journey cues. Eight grounded versions used the four trajectories in brief or detailed form.</p>
     </section>
     <section class="panel">
       <h2>Evaluation rubric</h2>
-      <p>Claude and GPT each rated answers from 0 (no evidence) to 3 (strongest evidence). The findings focus on three product-feedback criteria, with baseline-to-grounded changes reported separately by judge.</p>
-      <p><strong>Specificity.</strong> How precisely the answer identifies a product need, feature, benefit or problem.<br>
-      <strong>Product insight.</strong> What the team could investigate, preserve or change based on the answer.<br>
-      <strong>User consequence.</strong> How the product point affects any relevant user or account, including other users and shared accounts.</p>
-      <p><strong>Other criteria.</strong> Persona consistency, conversation consistency, human likeness, and contextual responsiveness. A separate pass assessed journey adherence. The rubric treats factual concerns as flags.</p>
+      <p>Claude and GPT each rated answers from 0 (no evidence) to 3 (strongest evidence). Findings focus on specificity, product insight, and user consequence, shown separately by judge.</p>
+      <div class="rubric-breakdown">
+        <div>
+          <h3>Specificity</h3><p>How precisely the answer identifies a product need, feature, benefit, or problem.</p>
+          <h3>Product insight</h3><p>What the team could investigate, preserve, or change based on the answer.</p>
+          <h3>User consequence</h3><p>How the product point affects users or accounts, including other users and shared accounts.</p>
+        </div>
+        <div>
+          <h3>Persona consistency</h3><p>How well the answer fits the supplied profile and scenario.</p>
+          <h3>Conversation consistency</h3><p>How well the answer fits earlier turns, allowing for new information.</p>
+          <h3>Human likeness</h3><p>How naturally the answer reads as part of the interview.</p>
+        </div>
+        <div>
+          <h3>Contextual responsiveness</h3><p>How directly the answer addresses the question and the situation shown.</p>
+          <h3>Journey adherence</h3><p>Separate check for cue fit, transitions, and retained product feedback.</p>
+          <h3>Factual flags</h3><p>Factual concerns are recorded separately from ratings.</p>
+        </div>
+      </div>
     </section>
   </div>`;
 }
