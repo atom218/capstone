@@ -397,7 +397,9 @@
 .actionable-stats .gain-stat{background:#e5f3ed;color:#056257}
 .actionable-stats .loss-stat{background:#faeadf;color:#883b21}
 .results-actionable{margin:0 0 1rem}
-.quantitative-layout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:.85rem;align-items:start}
+.quantitative-layout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:1rem;align-items:start}
+.quantitative-rubric{min-width:0;border-left:1px solid var(--line);padding-left:1rem}
+.quantitative-layout h2{margin-bottom:.3rem}
 .actionable-chart-subtitle{margin:.2rem 0 .68rem;color:var(--muted);font-weight:640}
 .actionable-chart{--chart-dot:.68rem}
 .actionable-chart-row{display:grid;grid-template-columns:minmax(8rem,1.25fr) minmax(0,4fr) repeat(2,minmax(4.65rem,.62fr));gap:.5rem;align-items:center;min-height:2.65rem;padding:.24rem .52rem;border-bottom:1px solid var(--line)}
@@ -415,14 +417,13 @@
 .actionable-chart-head>span:nth-child(n + 3){display:flex;align-items:center;justify-content:flex-end;gap:.25rem}
 .actionable-chart-value{text-align:right;font-weight:740;font-variant-numeric:tabular-nums}
 .actionable-overall{background:#e5f3ed;border-radius:.3rem;border-bottom-color:transparent}
-.actionable-chart-note{font-size:.82rem;line-height:1.23;color:var(--muted);margin:.55rem 0 0}
-.actionable-chart-note strong{color:var(--ink)}
 @media screen and (min-width:901px){
   .actionable-chart-row{grid-template-columns:minmax(13.25rem,1.25fr) minmax(0,3.6fr) repeat(2,minmax(4.65rem,.62fr));min-height:0;line-height:1.25}
   .actionable-track{height:1.15rem}
 }
 @media screen and (max-width:1080px){
-  .quantitative-layout{grid-template-columns:1fr;gap:.45rem}
+  .quantitative-layout{grid-template-columns:1fr;gap:.8rem}
+  .quantitative-rubric{border-left:0;border-top:1px solid var(--line);padding:.8rem 0 0}
 }
 @media screen and (max-width:600px){
   .actionable-chart{--chart-dot:.52rem}
@@ -432,11 +433,6 @@
   .actionable-axis,.actionable-track{margin-inline:.43rem}
   .actionable-axis>span:not(:first-child):not(:last-child){display:none}
 }
-.wellness-tradeoff{margin:.7rem 0 0;padding:.5rem .65rem;background:#f1f6f4;border-radius:.35rem;color:var(--ink)}
-.wellness-tradeoff>p span{color:var(--muted);font-size:.82em;margin-left:.3em}
-.tradeoff-values{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:.18rem}
-.tradeoff-values p{font-size:.87rem;font-variant-numeric:tabular-nums}
-.tradeoff-values span{white-space:nowrap}
 .actionable-table{min-width:35rem}
 .actionable-table tbody tr:first-child{background:#f1f6f4;font-weight:730}
 .lost-excerpts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.2rem 0}
@@ -450,7 +446,7 @@
   .actionable-stats>div:first-child{grid-column:1/-1}
 }
 
-.study-opening{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.study-opening{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:.8rem}
 .study-opening h2{margin-bottom:.35rem}
 .study-opening h2,.results-actionable h2{font-size:clamp(1.3rem,1.75vw,1.6rem)}
 .study-opening p+p{margin-top:.35rem}
@@ -482,11 +478,11 @@
   .print-sheet{--poster-section:1.32rem;--poster-body:1.04rem;--poster-note:.89rem;gap:.31rem}
   .print-sheet .hero p{font-size:var(--poster-body)}
   .print-sheet .hero .poster-study-name,.print-sheet .paper-footer{font-size:var(--poster-note)}
-  .study-opening{grid-template-columns:1.17fr .87fr 1.28fr;gap:.38rem;break-inside:avoid}
+  .study-opening{gap:.38rem;break-inside:avoid}
   .study-opening .panel{padding:.52rem .57rem;background:#f5f9f8;border-radius:.28rem}
   .print-sheet .study-opening h2,.paper-actionable-chart h2,.paper-section-head h2,.print-sheet .poster-conclusion h2{font-size:var(--poster-section)}
   .study-opening h2{margin-bottom:.25rem}
-  .study-opening p,.rubric-breakdown h3{font-size:var(--poster-body);line-height:1.25}
+  .study-opening p,.quantitative-rubric p,.rubric-breakdown h3{font-size:var(--poster-body);line-height:1.25}
   .study-opening p+p{margin-top:.26rem}
   .opening-design p+p{margin-top:.32rem;padding-top:.32rem;border-top:1px solid var(--line)}
   .rubric-breakdown{gap:.4rem;margin-top:.34rem}
@@ -496,23 +492,20 @@
   .persona-condition{padding:.12rem .34rem;border-radius:.22rem}
   .persona-condition img{height:6.65rem}
   .persona-condition span,.study-opening .persona-journey p{font-size:var(--poster-note)}
+  .persona-journey .journey-curve{max-height:4.45rem}
 }
 
 @media print{
   .paper-actionable-chart{padding:.38rem .53rem;break-inside:avoid}
-  .paper-actionable-chart .quantitative-layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.7rem;margin-top:.23rem}
+  .paper-actionable-chart .quantitative-layout{gap:.68rem}
+  .paper-actionable-chart .quantitative-rubric{padding-left:.55rem}
+  .paper-actionable-chart .quantitative-layout h2{margin-bottom:.23rem}
   .paper-actionable-chart .actionable-chart-subtitle{font-size:var(--poster-body);margin:0 0 .12rem}
   .paper-actionable-chart .actionable-chart{--chart-dot:.56rem}
-  .paper-actionable-chart .actionable-chart-row{grid-template-columns:minmax(16.5rem,1.62fr) minmax(0,3fr) repeat(2,minmax(4.3rem,.57fr));min-height:0;padding:.14rem .25rem;font-size:var(--poster-body);line-height:1.2}
+  .paper-actionable-chart .actionable-chart-row{grid-template-columns:minmax(22.75rem,1.62fr) minmax(0,3fr) repeat(2,minmax(4.3rem,.57fr));min-height:0;padding:.14rem .25rem;font-size:var(--poster-body);line-height:1.2}
   .paper-actionable-chart .actionable-chart-head{font-size:var(--poster-note)}
   .paper-actionable-chart .actionable-chart-row small{display:inline;margin-left:.28rem;font-size:var(--poster-note);white-space:nowrap}
   .paper-actionable-chart .actionable-track{height:1.08rem}
-  .paper-actionable-chart .actionable-chart-note{margin:0;font-size:var(--poster-body);line-height:1.25}
-  .paper-actionable-chart .quantitative-notes{border-left:1px solid var(--line);padding-left:.58rem}
-  .paper-actionable-chart .wellness-tradeoff{margin:.28rem 0 0;padding:.2rem .32rem;border-radius:.18rem;font-size:var(--poster-body);line-height:1.25}
-  .paper-actionable-chart .wellness-tradeoff>p span{display:block;margin:0;font-size:var(--poster-note)}
-  .paper-actionable-chart .tradeoff-values{display:grid;margin:.12rem 0 0;gap:.06rem}
-  .paper-actionable-chart .tradeoff-values p{font-size:inherit}
   .paper-section-head p{font-size:var(--poster-note);line-height:1.25}
   .paper-featured.aligned-pair{padding:.44rem .51rem}
   .paper-featured.aligned-pair .pair-context{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:.38rem}
@@ -1118,17 +1111,6 @@ function cueAverage(product, cue, j, c) {
   return stats(data.runs.filter(r=>r.product===product&&r.cue===cue),j,c).delta;
 }
 
-function wellnessTradeoff() {
-  return `<div class="wellness-tradeoff">
-    <p><strong>Mental wellness trade-off</strong> <span>Mean score change from baseline (0–3 rubric)</span></p>
-    <div class="tradeoff-values">${judges.map(([judge,name,cls])=>{
-      const consequence = stats(wellnessRows,judge,'consequence').delta;
-      const specificity = stats(wellnessRows,judge,'specificity').delta;
-      return `<p><b class="judge-name ${cls}">${name}</b> <span>User consequence <b class="gain">${signed(consequence)}</b></span> · <span>Specificity <b class="loss">${signed(specificity)}</b></span></p>`;
-    }).join('')}</div>
-  </div>`;
-}
-
 function gridSection() {
   const [ceiling,total] = baselineCeiling('subscription-management','G','specificity');
   return `<h2>Score changes by product and criterion</h2><p>Mean change and baseline → grounded scores across all seven questions. Values rounded independently.</p>${resultGrid()}
@@ -1429,8 +1411,12 @@ function studyOpening() {
       <p>Brief and detailed cues from four <strong>CMU-MOSEI</strong> trajectories mapped to seven questions.</p>
       <p>One baseline and eight grounded interviews per set, using the same questions and screens.</p>
     </section>
-    <section class="panel">
-      <h2>Evaluation rubric</h2>
+  </div>`;
+}
+
+function evaluationRubric(titleId) {
+  return `<section class="quantitative-rubric" aria-labelledby="${titleId}">
+      <h2 id="${titleId}">Evaluation rubric</h2>
       <p>Claude and GPT rated answers from 0 (no evidence) to 3 (strongest evidence).</p>
       <div class="rubric-breakdown">
         <div>
@@ -1447,8 +1433,7 @@ function studyOpening() {
           <p>Persona consistency, conversation consistency, human likeness, and contextual responsiveness. Journey adherence and factual concerns were checked separately.</p>
         </div>
       </div>
-    </section>
-  </div>`;
+    </section>`;
 }
 
 function productImplications() {
@@ -1568,10 +1553,10 @@ function quantitativeFindings(titleId) {
       <span class="actionable-chart-value" role="cell">${baseline.toFixed(1)}%</span><span class="actionable-chart-value" role="cell">${grounded.toFixed(1)}%</span>
     </div>`;
   }).join('');
-  return `<h2 id="${titleId}">Quantitative findings across four products</h2>
-    <div class="quantitative-layout">
+  return `<div class="quantitative-layout">
       <div class="actionable-figure">
-        <p class="actionable-chart-subtitle">Share of answers meeting the actionable-feedback cutoff</p>
+        <h2 id="${titleId}">Quantitative findings across four products</h2>
+        <p class="actionable-chart-subtitle">Share of answers rated at least 2 out of 3 by both judges on user consequence and product insight</p>
         <div class="actionable-chart" role="table" aria-label="Baseline and grounded shares meeting the actionable-feedback cutoff">
           <div class="actionable-chart-row actionable-chart-head" role="row">
             <span role="columnheader">Product</span><span class="actionable-axis" role="columnheader" aria-label="Share meeting cutoff">${ticks.map(tick=>`<span style="left:${position(tick)}%">${tick}%</span>`).join('')}</span>
@@ -1581,10 +1566,7 @@ function quantitativeFindings(titleId) {
           ${plotRows}
         </div>
       </div>
-      <div class="quantitative-notes">
-        <p class="actionable-chart-note"><strong>Exploratory cutoff.</strong> Both Claude and GPT rated user consequence and product insight at least 2 out of 3. Each baseline was reused across eight grounding configurations.</p>
-        ${wellnessTradeoff()}
-      </div>
+      ${evaluationRubric(`${titleId}-rubric`)}
     </div>`;
 }
 
