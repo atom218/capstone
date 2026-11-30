@@ -100,9 +100,9 @@ p { margin: 0; }
 .topbar .title input:hover { background: var(--sunk); }
 .topbar .title input:focus { background: var(--surface); outline: 2px solid var(--focus); }
 .page { padding: 22px 28px 80px; flex: 1; }
-.main:has(.analysis-workspace:not([hidden])) { height: 100dvh; }
-.analysis-workspace { flex: 1; min-height: 0; }
-.analysis-workspace iframe { display: block; width: 100%; height: 100%; border: 0; }
+.main:has(.embedded-workspace:not([hidden])) { height: 100dvh; }
+.embedded-workspace { flex: 1; min-height: 0; }
+.embedded-workspace iframe { display: block; width: 100%; height: 100%; border: 0; }
 .analysis-open { text-decoration: none; }
 
 
@@ -778,8 +778,11 @@ table.scope-table td { padding: 4px; text-align: center; border-top: 1px solid #
   <div class="main">
     <header class="topbar" id="topbar"></header>
     <main class="page" id="page"></main>
-    <main class="analysis-workspace" id="analysis-workspace" aria-label="Research analysis" hidden>
+    <main class="embedded-workspace" id="analysis-workspace" aria-label="Research analysis" hidden>
       <iframe id="analysis-frame" title="Grounding research dashboard"></iframe>
+    </main>
+    <main class="embedded-workspace" id="poster-workspace" aria-label="Research poster" hidden>
+      <iframe id="poster-frame" title="Zoomable research poster"></iframe>
     </main>
   </div>
 </div>
@@ -4730,7 +4733,10 @@ const Compare = {
 /* Experiment Studio · shell, routing and event delegation */
 "use strict";
 
-const ANALYSIS_URL = "./analysis/index.html";
+const EMBEDDED_WORKSPACES = {
+  analysis: { url: "./analysis/index.html", openLabel: "Open full dashboard" },
+  poster: { url: "./analysis/poster.html", openLabel: "Open poster separately" },
+};
 
 const WORKSPACES = [
   { id: "design", name: "Design", title: "Design study",
@@ -4743,6 +4749,8 @@ const WORKSPACES = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h18M3 16h18"/><circle cx="7" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor"/><circle cx="17" cy="8" r="2" fill="currentColor"/><path d="M12 10v4"/></svg>' },
   { id: "analysis", name: "Analysis", title: "Research analysis",
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4m4 4V8m4 8v-6m4 6V5"/></svg>' },
+  { id: "poster", name: "Poster", title: "Research poster",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 8h10M7 12h3m4 0h3m-10 3h3m4 0h3m-8 3v3m6-3v3"/></svg>' },
 ];
 
 const App = {
@@ -4754,10 +4762,11 @@ const App = {
   dispatch(name, el) { const fn = this.actions[name]; if (fn) fn(el); },
   go(ws, opts = {}) {
     this.ws = ws;
-    if (ws !== "analysis") STORE.ui.ws = ws;
+    const embedded = Object.hasOwn(EMBEDDED_WORKSPACES, ws);
+    if (!embedded) STORE.ui.ws = ws;
     if (ws === "compare" && opts.study) { cmpUi().study = opts.study; const st = studyById(opts.study); if (st) cmpUi().shelf = st.product; }
     closeLayer(); hideSelChip();
-    if (ws !== "analysis") persist();
+    if (!embedded) persist();
     // Sandboxed previews (origin "null") refuse history updates; the workspace still switches.
     try { if (location.hash !== "#" + ws) history.replaceState(null, "", "#" + ws); } catch (e) { /* no addressable URL here */ }
     this.render(); window.scrollTo(0, 0);
@@ -4773,15 +4782,17 @@ const App = {
     $("#rail").innerHTML = this.rail();
     $("#topbar").innerHTML = this.topbar();
     const page = $("#page");
-    const analysis = $("#analysis-workspace");
-    const showingAnalysis = this.ws === "analysis";
-    page.hidden = showingAnalysis;
-    analysis.hidden = !showingAnalysis;
-    if (showingAnalysis) {
-      // Keep the iframe mounted so team sync renders and tab switches preserve its filters.
-      const frame = $("#analysis-frame");
-      if (!frame.hasAttribute("src")) frame.setAttribute("src", ANALYSIS_URL);
-    } else {
+    page.hidden = Object.hasOwn(EMBEDDED_WORKSPACES, this.ws);
+    for (const [id, { url }] of Object.entries(EMBEDDED_WORKSPACES)) {
+      const workspace = $(`#${id}-workspace`);
+      workspace.hidden = this.ws !== id;
+      if (!workspace.hidden) {
+        // Keep each frame mounted so tab switches preserve filters and zoom.
+        const frame = $(`#${id}-frame`);
+        if (!frame.hasAttribute("src")) frame.setAttribute("src", url);
+      }
+    }
+    if (!page.hidden) {
       const mod = { design: Design, interviews: Interviews, evaluate: Evaluate, compare: Compare }[this.ws];
       try {
         page.innerHTML = mod.render();
@@ -4826,9 +4837,11 @@ const App = {
       <span class="spacer"></span><span class="rail-foot">Northwestern × Accenture</span>`;
   },
   topbar() {
-    if (this.ws === "analysis") {
-      return `<div class="title"><h1>Research analysis</h1></div><span class="grow"></span>
-        <a class="btn sm analysis-open" href="${ANALYSIS_URL}" target="_blank" rel="noopener">Open full dashboard</a>`;
+    const embedded = EMBEDDED_WORKSPACES[this.ws];
+    if (embedded) {
+      const title = WORKSPACES.find((w) => w.id === this.ws).title;
+      return `<div class="title"><h1>${title}</h1></div><span class="grow"></span>
+        <a class="btn sm analysis-open" href="${embedded.url}" target="_blank" rel="noopener">${embedded.openLabel}</a>`;
     }
     const helper = CONN.helper ? "Local helper" : connReady() ? "Direct" : "Not connected";
     const sync = cloudStateLabel();

@@ -377,3 +377,14 @@ To update it after a new verified analysis release, copy that release's generate
 `index.html`, `pilot.html`, and `speaking-script.html` into `analysis/`. Keep the
 three files from the same release so their in-page links stay valid. The Studio
 build still uses `python3 build_studio.py` for changes to the sidebar or shell.
+
+
+### Poster workspace
+
+Open **Poster** in the sidebar, or add `#poster` to the Studio URL. Use **−**,
+**+**, and **Fit page** to inspect the approved poster, then scroll to pan. The
+viewer can open separately and offers the original PDF for download.
+
+If the poster changes, update `analysis/Behavioral-Grounding.pdf` and regenerate
+`analysis/poster.svg` from the same one-page PDF. The viewer uses a vector image
+so text and charts stay sharp at higher zoom.
