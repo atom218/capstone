@@ -90,6 +90,8 @@
 }
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .distribution-panel{margin:1rem 0}
+.distribution-panel>summary{font-weight:700;color:var(--claude)}
+.distribution-panel>summary+div{margin-top:.75rem}
 .distribution-panel .section-bar{margin-bottom:.65rem}
 .distribution-note{display:flex;flex-wrap:wrap;align-items:center;column-gap:1rem;row-gap:.25rem;padding:.65rem .8rem;background:#e7f3ef;border-radius:.38rem;font-size:.91rem}
 .distribution-note>strong{color:var(--claude)}
@@ -295,7 +297,7 @@
 #study-methods .transition-panel{max-width:41rem}
 #study-methods .compact-journey .journey-curve{max-width:27rem;display:block}
 @media print{
-  :root{font-size:33px}
+  :root{font-size:36px}
   .print-sheet{min-height:0;gap:.21rem}
   .paper-quantitative{grid-template-columns:1.12fr 1.11fr 1fr}
   .paper-quantitative .score-grid td small{font-size:.62rem}
@@ -362,7 +364,7 @@
   .paper-featured .pair-grounding-check{margin:.14rem 0}
   .paper-featured .pair-grounding-check p{font-size:.64rem;line-height:1.17}
   .paper-featured .pair-grounding-check p+p{margin-top:.05rem}
-  .paper-qualitative .aligned-pairs{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;row-gap:.13rem}
+  .paper-qualitative .aligned-pairs{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:.24rem .45rem}
   .paper-qualitative .aligned-pair{padding:.27rem .31rem;border-radius:.32rem;break-inside:avoid;row-gap:.13rem}
   .paper-featured.aligned-pair .pair-context{margin:0}
   .paper-featured.aligned-pair .pair-intro .change-note{margin-bottom:0}
@@ -395,12 +397,33 @@
 .actionable-stats .gain-stat{background:#e5f3ed;color:#056257}
 .actionable-stats .loss-stat{background:#faeadf;color:#883b21}
 .results-actionable{margin:0 0 1rem}
-.actionable-definition p,.actionable-product-strip>p{color:var(--muted)}
-.actionable-product-strip>p{font-weight:690;margin:0 0 .3rem}
-.actionable-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.48rem;margin:0}
-.actionable-products>div{padding:.55rem .64rem;background:#eaf4f0;border-radius:.31rem}
-.actionable-products dt{font-size:.8rem;color:var(--muted);line-height:1.15}
-.actionable-products dd{margin:.16rem 0 0;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.16;white-space:nowrap}
+.actionable-chart-subtitle{margin:.2rem 0 .68rem;color:var(--muted);font-weight:640}
+.actionable-chart{--chart-dot:.68rem}
+.actionable-chart-row{display:grid;grid-template-columns:minmax(8rem,1.25fr) minmax(0,4fr) repeat(2,minmax(4.65rem,.62fr));gap:.5rem;align-items:center;min-height:2.65rem;padding:.24rem .52rem;border-bottom:1px solid var(--line)}
+.actionable-chart-head{min-height:1.8rem;font-size:.76rem;color:var(--muted);font-weight:700}
+.actionable-chart-row small{display:block;font-size:.72em;color:var(--muted)}
+.actionable-axis,.actionable-track{position:relative;display:block;min-width:0;margin-inline:.72rem}
+.actionable-axis{height:1.1em}
+.actionable-axis>span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.actionable-track{height:1.5rem}
+.actionable-tick{position:absolute;inset-block:0;width:1px;background:var(--line)}
+.actionable-connector{position:absolute;top:50%;height:.14rem;transform:translateY(-50%);background:#40978a}
+.actionable-dot{display:inline-block;width:var(--chart-dot);height:var(--chart-dot);border-radius:50%;border:2px solid var(--claude);background:white;flex:none}
+.actionable-dot.grounded{background:var(--claude)}
+.actionable-track .actionable-dot{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.actionable-chart-head>span:nth-child(n + 3){display:flex;align-items:center;justify-content:flex-end;gap:.25rem}
+.actionable-chart-value{text-align:right;font-weight:740;font-variant-numeric:tabular-nums}
+.actionable-overall{background:#e5f3ed;border-radius:.3rem;border-bottom-color:transparent}
+.actionable-chart-note{font-size:.82rem;line-height:1.23;color:var(--muted);margin:.55rem 0 0}
+.actionable-chart-note strong{color:var(--ink)}
+@media screen and (max-width:600px){
+  .actionable-chart{--chart-dot:.52rem}
+  .actionable-chart-row{grid-template-columns:minmax(4.5rem,1.1fr) minmax(0,1.5fr) repeat(2,minmax(2.9rem,.58fr));gap:.24rem;padding:.24rem .18rem;font-size:.78rem}
+  .actionable-chart-head{font-size:.63rem}
+  .actionable-chart-head>span:nth-child(n + 3){gap:.13rem}
+  .actionable-axis,.actionable-track{margin-inline:.43rem}
+  .actionable-axis>span:not(:first-child):not(:last-child){display:none}
+}
 .wellness-tradeoff{margin:.7rem 0;padding:.5rem .65rem;background:#f1f6f4;border-radius:.35rem;color:var(--ink)}
 .tradeoff-values{display:flex;flex-wrap:wrap;gap:.2rem .7rem;margin-top:.14rem}
 .tradeoff-values p{font-size:.87rem;font-variant-numeric:tabular-nums}
@@ -416,7 +439,6 @@
   .product-card-grid{grid-template-columns:1fr}
   .actionable-stats{grid-template-columns:1fr 1fr}
   .actionable-stats>div:first-child{grid-column:1/-1}
-  .actionable-products{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 .study-opening{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
@@ -464,17 +486,23 @@
 }
 
 @media print{
-  .paper-actionable{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:.42rem;padding:.24rem .52rem;background:#f3f8f6;break-inside:avoid}
-  .paper-actionable h2{font-size:.94rem;margin-bottom:.09rem}
-  .paper-actionable p,.paper-actionable .actionable-stats dt{font-size:.68rem;line-height:1.16;color:var(--muted)}
-  .paper-actionable .actionable-stats{margin:0;gap:.21rem;grid-template-columns:1.36fr 1fr 1fr}
-  .paper-actionable .actionable-stats>div{padding:.18rem .28rem;border-radius:.16rem}
-  .paper-actionable .actionable-stats dd{font-size:1.12rem;white-space:nowrap}
-  .paper-actionable .actionable-product-strip>p{margin-bottom:.08rem}
-  .paper-actionable .actionable-products{gap:.16rem}
-  .paper-actionable .actionable-products>div{padding:.15rem .19rem;border-radius:.13rem}
-  .paper-actionable .actionable-products dt{font-size:.62rem}
-  .paper-actionable .actionable-products dd{font-size:.86rem;margin-top:.09rem}
+  .print-sheet{gap:.38rem}
+  .paper-actionable-chart{padding:.44rem .63rem;break-inside:avoid}
+  .paper-actionable-chart h2{font-size:1.25rem}
+  .paper-actionable-chart .actionable-chart-subtitle{font-size:.87rem;margin:.11rem 0 .24rem}
+  .paper-actionable-chart .actionable-chart{--chart-dot:.56rem}
+  .paper-actionable-chart .actionable-chart-row{grid-template-columns:minmax(8rem,1.2fr) minmax(0,4fr) repeat(2,minmax(4rem,.57fr));min-height:1.68rem;font-size:.95rem}
+  .paper-actionable-chart .actionable-chart-head{min-height:1.15rem;font-size:.77rem}
+  .paper-actionable-chart .actionable-chart-note{margin-top:.28rem;font-size:.75rem}
+  .paper-featured.aligned-pair{padding:.44rem .51rem}
+  .paper-featured.aligned-pair .pair-context{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:.38rem}
+  .paper-featured .pair-prompt-with-screen{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:.31rem}
+  .paper-featured .pair-screen-art{max-width:100%}
+  .paper-featured .pair-intro h3{font-size:1.13rem}
+  .paper-featured .pair-question p,.paper-featured .change-note p,.paper-featured .paper-prototype{font-size:.88rem;line-height:1.23}
+  .paper-featured .pair-screen figcaption,.paper-featured .pair-pattern-score p{font-size:.73rem}
+  .paper-featured .answer p{font-size:.98rem;line-height:1.23}
+  .paper-featured .answer strong{font-size:.93rem}
   .paper-quantitative .wellness-tradeoff{margin:.17rem 0;padding:.13rem .24rem;border-radius:.15rem}
   .paper-quantitative .wellness-tradeoff p{font-size:.69rem;line-height:1.15}
   .paper-quantitative .tradeoff-values{margin-top:.08rem;gap:.08rem .47rem}
@@ -507,16 +535,17 @@
   <section id="results" class="view" aria-labelledby="results-title" hidden>
     <div id="hero" class="hero"></div>
     <div id="study-opening"></div>
-    <section class="panel results-panel distribution-panel" aria-labelledby="chart-title">
-      <div class="section-bar"><div><h2 id="chart-title">Quantitative findings across four products</h2><p id="distribution-caption"></p></div></div>
+    <section id="dashboard-actionable" class="panel results-actionable" aria-labelledby="dashboard-actionable-title"></section>
+    <details class="panel results-panel distribution-panel">
+      <summary>Supporting detail · Paired score distributions</summary>
+      <div class="section-bar"><p id="distribution-caption"></p></div>
       <div class="filters" id="chart-filters"></div>
       <div id="distribution-agreement" aria-live="polite"></div>
       <div id="distribution-plot" aria-live="polite"></div>
       <div id="overall-distribution-note"></div>
       <details class="details"><summary>Filtered criteria and baseline scores</summary><div id="heatmaps"></div></details>
       <details class="details"><summary>Methods and coverage</summary><div id="methods"></div></details>
-    </section>
-    <section id="dashboard-actionable" class="panel results-actionable" aria-labelledby="dashboard-actionable-title"></section>
+    </details>
     <section class="panel result-grid" aria-label="Four-product score grid"><div id="dashboard-score-grid"></div></section>
     <section class="panel" id="dashboard-featured-questions"></section>
     <section class="panel" id="dashboard-study-design"></section>
@@ -793,8 +822,7 @@ function pairContent(item, pattern, options = {}) {
   const loss = changes[0][0]==='Lost';
   const question = `<div class="pair-question"><p><strong>Q${item.q} · ${esc(questionLabel(item.product,item.q))}</strong></p><p>${esc(item.question)}</p></div>`;
   const screen = pairScreen(item,options.printable);
-  const prompt = screen?`<div class="pair-prompt-with-screen">${question}${screen}</div>`
-    : options.promptNote?`<div>${question}${options.promptNote}</div>`:question;
+  const prompt = screen?`<div class="pair-prompt-with-screen">${question}${screen}</div>`:question;
   const scores = pattern?patternScores(pattern,true):'';
   const checks = groundingChecks(item);
   const journey = markedJourney(item.cue,item.q,item.run);
@@ -1087,15 +1115,13 @@ function gridSection() {
 }
 
 const featuredExamples = [
-  ['victoria_C1_cashflow_fine_short_demographics#1', 'If a payment might arrive late, what would you check and which commitment would be hardest to change?'],
   ['amelia_C2_wellness_fine_short_behavioral#2', 'If the check-in labels do not fit, what would you share and how should the app use it?'],
   ['amelia_C3_sexual_fine_short_behavioral#3', 'What would make you speak with a clinician or put it off, and what would you want to clarify first?'],
-  ['victoria_C4_sub_fine_short_demographics#6', 'What would make a subscription manager worth using? What would you keep, and whose needs would make a gap matter?'],
 ].map(([run,summary])=>({item:data.cases[caseIndex[run]-1],summary}));
 
 function featuredQuestionResults() {
   return `<h2>Questions featured in the answer pairs</h2>
-    <p>Mean change from baseline across the eight grounding configurations, one question per product.</p>
+    <p>Mean change from baseline across the eight grounding configurations for each featured question.</p>
     <div class="table-scroll"><table class="study-grid question-score-grid">${gridHeader('Question (shortened)', ['Conseq.','Spec.','Insight'])}<tbody>${featuredExamples.map(({item:{product,q,question},summary})=>{
       const rows = data.runs.filter(r=>r.product===product);
       return `<tr data-featured-question="${product}/${q}"><th scope="row" title="${esc(question)}"><b>${data.products[product]} · Q${q}</b><br>${esc(summary)}<small>${rows.length} matched comparisons per judge</small></th>${judges.map(([j])=>criteria.map(([c])=>deltaCell(turnStats(rows,j,c,[q]))).join('')).join('')}</tr>`;
@@ -1176,10 +1202,10 @@ function signalSection(interactive) {
     <div class="reading-notes"><p>For the sexual health partner question, Roller-Coaster / Cools Off brief averaged ${briefC} Claude and ${briefG} GPT. The detailed cue moved the scores in the opposite direction.</p></div>`;
 }
 
-function featuredPair(item, pattern, interactive, leadWithChange, {aligned = false, promptNote = '', footer = ''} = {}) {
+function featuredPair(item, pattern, interactive, leadWithChange, {aligned = false, footer = ''} = {}) {
   const trailing = `${pattern?patternComparison(pattern):''}${footer}
     ${interactive?`<p class="full-pair-link"><a href="#evidence/${caseIndex[item.run]}">Open answer pair details</a></p>`:''}`;
-  const content = pairContent(item,pattern,{leadWithChange,printable:!interactive,aligned,promptNote,trailing});
+  const content = pairContent(item,pattern,{leadWithChange,printable:!interactive,aligned,trailing});
   const classes = aligned ? ' aligned-pair' + (interactive?'':' panel paper-column paper-featured') : '';
   return `<article class="paper-pair featured-pair${classes}" data-case="${esc(item.run)}">
     ${aligned?content:`<h3>${esc(item.title)}</h3>${content}${trailing}`}
@@ -1230,22 +1256,16 @@ function wellnessEvidence(pattern, interactive, leadWithChange) {
 }
 
 function selectedExamples(interactive) {
-  const [cashFlow, wellness, ...remaining] = featuredExamples;
-  return [wellness, cashFlow, ...remaining].map(({item})=>{
+  return featuredExamples.map(({item})=>{
     const pattern = patterns.find(p=>p.proof===item.run);
     let journeyResult = '';
-    if (item === wellness.item) {
+    if (item.product === 'mental-wellness') {
       const gains = judges.map(([j,name])=>`${signed(cueAverage(item.product,item.cue,j,'consequence'))} ${name}`).join(', ');
       journeyResult = `<div class="pair-pattern-score"><p><strong>C2 detailed</strong> led mean gains in user consequence across the seven wellness questions (${gains}).</p></div>`;
     }
     if (interactive) return featuredPair(item,pattern,true,true,{aligned:true,footer:journeyResult});
     const {posterTask} = prototypeTests.find(test=>test.run===item.run);
-    const promptNote = item.product === 'cash-flow-planning' ? `
-      <aside class="paper-detail-to-preserve" aria-labelledby="preserve-alert-threshold">
-        <h3 id="preserve-alert-threshold">A detail to preserve · Cash-alert thresholds</h3>
-        <p>Grounded cash flow Q7 (C3 brief) warned about alert overload and dropped “setting specific alert thresholds.” Specificity fell <strong>3 → 2</strong> with both judges.</p>
-      </aside>` : '';
-    return featuredPair(item,pattern,false,true,{aligned:true,promptNote,
+    return featuredPair(item,pattern,false,true,{aligned:true,
       footer:`${journeyResult}<p class="paper-prototype"><strong>What to test.</strong> ${esc(posterTask)}</p>`,
     });
   });
@@ -1256,8 +1276,10 @@ const evidenceLegend = `${curveLegend} Cue and transition fit (0–3) measure ad
 function qualitativeFindings() {
   return `<p class="pair-legend">${evidenceLegend}</p>
     <div class="featured-columns aligned-pairs">${selectedExamples(true).join('')}</div>
-    <section class="qualitative-counterexample"><h2>Comparing two journeys</h2>${wellnessJourneyComparison(true)}</section>
-    <section class="qualitative-counterexample"><h2>Where grounding lost detail</h2>${wellnessEvidence(featuredPatterns[1],true)}</section>`;
+    <details class="details"><summary>Supporting answer comparisons</summary>
+      <section class="qualitative-counterexample"><h2>Comparing two journeys</h2>${wellnessJourneyComparison(true)}</section>
+      <section class="qualitative-counterexample"><h2>Where grounding lost detail</h2>${wellnessEvidence(featuredPatterns[1],true)}</section>
+    </details>`;
 }
 
 function printJourneySummary() {
@@ -1413,14 +1435,7 @@ function productImplications() {
 function renderPrint() {
   $('print-sheet').innerHTML = `<div class="hero"><p class="poster-study-name">Accenture × Northwestern University · Capstone research</p><h1 id="poster-title">${researchHeadline}</h1><p>${researchSummary}</p></div>
   ${studyOpening()}
-  <section class="panel paper-distribution"><div class="paper-distribution-head"><h2>Quantitative findings across four products</h2><p>${distributionCaption('consequence',0)}</p>${distributionAgreement(data.runs,'consequence',allQuestions)}</div>
-    ${pairedDistribution(products,data.runs,'consequence',allQuestions)}${overallDistributionNote()}</section>
-  <section class="panel paper-actionable" aria-labelledby="paper-actionable-title">${actionableComparison('paper-actionable-title')}</section>
-  <div class="paper-columns paper-quantitative">
-    <div class="paper-column results-column"><section class="panel">${gridSection()}</section></div>
-    <div class="paper-column results-column"><section class="panel">${featuredQuestionResults()}</section></div>
-    <div class="paper-column results-column"><section class="panel paper-cue-format">${cueFormatSection()}</section></div>
-  </div>
+  <section class="panel paper-actionable-chart" aria-labelledby="paper-actionable-title">${actionableChart('paper-actionable-title')}</section>
   <section class="paper-qualitative" aria-labelledby="paper-qualitative-title">
     <div class="paper-section-head"><h2 id="paper-qualitative-title">Qualitative findings</h2><p>${evidenceLegend} Each pair suggests a prototype test with real users.</p></div>
     <div class="paper-columns aligned-pairs">${selectedExamples(false).join('')}</div>
@@ -1504,14 +1519,39 @@ function productActionableRows() {
   return products.map(([p,label])=>[label,actionableTransitions(data.runs.filter(run=>run.product===p))]);
 }
 
-function actionableComparison(titleId) {
+function actionableChart(titleId) {
   const totals = actionableTransitions(data.runs);
-  return `<div class="actionable-definition"><h2 id="${titleId}">More answers met the actionable cutoff</h2>
-    <p>Exploratory cutoff · both judges scored user consequence and product insight at least 2 out of 3. ${actionableNumber(totals.n)} matched answer comparisons.</p></div>
-    ${actionableSummary(totals)}
-    <div class="actionable-product-strip"><p>By product · baseline → grounded</p>
-      <dl class="actionable-products">${productActionableRows().map(([label,counts])=>`<div><dt>${esc(label)}</dt><dd>${actionableShare(counts,counts.lost)} → ${actionableShare(counts,counts.gained)}</dd></div>`).join('')}</dl>
-    </div>`;
+  const rows = [...productActionableRows(), ['Overall',totals]].map(([label,counts])=>({
+    label, n:counts.n,
+    baseline:100*(counts.retained+counts.lost)/counts.n,
+    grounded:100*(counts.retained+counts.gained)/counts.n,
+  }));
+  const low = Math.min(90,Math.floor(Math.min(...rows.flatMap(({baseline,grounded})=>[baseline,grounded]))/10)*10);
+  const position = value => 100*(value-low)/(100-low);
+  const ticks = Array.from({length:(100-low)/10+1},(_,i)=>low+i*10);
+  return `<h2 id="${titleId}">Quantitative findings across four products</h2>
+    <p class="actionable-chart-subtitle">Share of answers meeting the actionable-feedback cutoff</p>
+    <div class="actionable-chart" role="table" aria-label="Baseline and grounded shares meeting the actionable-feedback cutoff">
+      <div class="actionable-chart-row actionable-chart-head" role="row">
+        <span role="columnheader">Product</span><span class="actionable-axis" role="columnheader" aria-label="Share meeting cutoff">${ticks.map(tick=>`<span style="left:${position(tick)}%">${tick}%</span>`).join('')}</span>
+        <span role="columnheader"><i class="actionable-dot baseline" aria-hidden="true"></i>Baseline</span>
+        <span role="columnheader"><i class="actionable-dot grounded" aria-hidden="true"></i>Grounded</span>
+      </div>
+      ${rows.map(({label,n,baseline,grounded})=>{
+        const start = position(baseline);
+        const end = position(grounded);
+        return `<div class="actionable-chart-row${label==='Overall'?' actionable-overall':''}" role="row">
+          <span role="rowheader"><strong>${esc(label)}</strong><small>${actionableNumber(n)} comparisons</small></span>
+          <span class="actionable-track" role="cell" aria-hidden="true">
+            ${ticks.map(tick=>`<i class="actionable-tick" style="left:${position(tick)}%"></i>`).join('')}
+            <i class="actionable-connector" style="left:${Math.min(start,end)}%;width:${Math.abs(end-start)}%"></i>
+            <i class="actionable-dot baseline" style="left:${start}%"></i><i class="actionable-dot grounded" style="left:${end}%"></i>
+          </span>
+          <span class="actionable-chart-value" role="cell">${baseline.toFixed(1)}%</span><span class="actionable-chart-value" role="cell">${grounded.toFixed(1)}%</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <p class="actionable-chart-note">Exploratory cutoff · both Claude and GPT rated user consequence and product insight at least 2 out of 3. Each baseline was reused across eight grounding configurations.</p>`;
 }
 
 function actionableFeedbackView() {
@@ -1606,7 +1646,7 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('hashchange',route);
 $('dashboard-study-design').innerHTML = studyDesign();
-$('dashboard-actionable').innerHTML = actionableComparison('dashboard-actionable-title');
+$('dashboard-actionable').innerHTML = actionableChart('dashboard-actionable-title');
 $('dashboard-score-grid').innerHTML = gridSection()+`<details class="details"><summary>Other rubric dimensions and sensitivity checks</summary>${checksSection()}</details>`;
 $('dashboard-signals').innerHTML = qualitativeFindings();
 $('dashboard-journey-patterns').innerHTML = signalSection(true);
