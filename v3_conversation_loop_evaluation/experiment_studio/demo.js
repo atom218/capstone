@@ -131,6 +131,12 @@
   function tokenRow(name, options, selected) {
     return `<div class="row">${options.map((o) => `<button class="token" data-set="${esc(name)}" data-value="${esc(String(o.value))}" aria-pressed="${String(o.value) === String(selected)}">${esc(o.label)}</button>`).join("")}</div>`;
   }
+  function optionNotes(options) {
+    return `<ul class="choice-help">${options.map((o) => `<li><b>${esc(o.label)}:</b> ${esc(o.note)}</li>`).join("")}</ul>`;
+  }
+  function questionBlock(title, note, controls) {
+    return `<section class="question-box"><h3>${esc(title)}</h3><p>${esc(note)}</p>${controls}</section>`;
+  }
 
   function renderLevers() {
     renderLever(
@@ -154,51 +160,73 @@
     );
 
     const journeys = [{ value: "none", label: "No mood journey" }, ...Object.values(DATA.cycles).map((c) => ({ value: c.id, label: c.short_title.replace(/^Cycle \d+:\s*/, "") }))];
+    const journeyNotes = [
+      { label: "No mood journey", note: "Baseline interview. The persona stays emotionally neutral." },
+      ...Object.values(DATA.cycles).map((c) => ({
+        label: c.short_title.replace(/^Cycle \d+:\s*/, ""),
+        note: c.description || "A predefined emotional path across the 7 interview questions.",
+      })),
+    ];
     renderLever(
       "lever-journey",
       3,
       "Journey Selection",
-      "Choose whether the interview should follow an emotional journey.",
-      tokenRow("journey", journeys, state.journey)
+      "Choose the emotional path you want the interview to follow.",
+      tokenRow("journey", journeys, state.journey) + optionNotes(journeyNotes)
     );
 
     const disabled = state.journey === "none";
-    const styleNote = disabled
-      ? "Not needed when 'No mood journey' is selected."
-      : "Choose how strong and how frequent mood cues should be.";
+    const detailOptions = [
+      { value: "brief", label: "Light mood guidance", note: "Keeps mood influence subtle and lightweight." },
+      { value: "detailed", label: "Detailed mood guidance", note: "Adds stronger behavior instructions at each turn." },
+    ];
+    const timingOptions = [
+      { value: "opening", label: "Apply at first question only", note: "Sets the initial tone, then lets the conversation evolve naturally." },
+      { value: "every", label: "Apply at every question", note: "Refreshes mood guidance at each question." },
+      { value: "full", label: "Apply every question + full mood arc", note: "Uses the full 7-step emotional path from start to end." },
+    ];
     renderLever(
       "lever-design",
       4,
       "Journey Design",
-      styleNote,
-      tokenRow("detail", [
-        { value: "brief", label: "Light mood guidance" },
-        { value: "detailed", label: "Detailed mood guidance" },
-      ], state.detail)
-      + "<div style='height:8px'></div>"
-      + tokenRow("timing", [
-        { value: "opening", label: "Apply at first question only" },
-        { value: "every", label: "Apply at every question" },
-        { value: "full", label: "Apply every question + full mood arc" },
-      ], state.timing)
+      disabled ? "Journey design is disabled because baseline mode is selected." : "Answer these two questions to shape how journey cues are applied.",
+      questionBlock(
+        "Question 1: How strong should mood guidance be?",
+        "This controls how much emotional behavior guidance we include.",
+        tokenRow("detail", detailOptions, state.detail) + optionNotes(detailOptions)
+      )
+      + questionBlock(
+        "Question 2: How often should mood guidance be applied?",
+        "This controls when the model receives those mood cues.",
+        tokenRow("timing", timingOptions, state.timing) + optionNotes(timingOptions)
+      )
       + (disabled ? `<p class="lever-note" style="margin-top:8px">The interview will run as baseline only.</p>` : "")
     );
 
+    const memoryOptions = [
+      { value: 1, label: KEEP_LABEL[1], note: "Good for quick, focused answers." },
+      { value: 2, label: KEEP_LABEL[2], note: "Balanced memory for most demos." },
+      { value: 7, label: KEEP_LABEL[7], note: "Keeps all previous answers in full context." },
+    ];
+    const profileOptions = [
+      { value: "once", label: "Profile appears once", note: "Cleaner prompt, less repetition." },
+      { value: "each", label: "Profile repeats every question", note: "Stronger persona reinforcement each turn." },
+    ];
     renderLever(
       "lever-conversation",
       5,
       "Conversation Design",
-      "How much prior context should each answer remember?",
-      tokenRow("keep", [
-        { value: 1, label: KEEP_LABEL[1] },
-        { value: 2, label: KEEP_LABEL[2] },
-        { value: 7, label: KEEP_LABEL[7] },
-      ], state.keep)
-      + "<div style='height:8px'></div>"
-      + tokenRow("profileFreq", [
-        { value: "once", label: "Profile appears once" },
-        { value: "each", label: "Profile repeats every question" },
-      ], state.profileFreq)
+      "Answer these two questions to control memory and profile reminders.",
+      questionBlock(
+        "Question 1: How much previous conversation should be remembered?",
+        "This sets how much prior context is shown for each new answer.",
+        tokenRow("keep", memoryOptions, state.keep) + optionNotes(memoryOptions)
+      )
+      + questionBlock(
+        "Question 2: How often should the profile be repeated?",
+        "This controls whether persona details are shown once or every turn.",
+        tokenRow("profileFreq", profileOptions, state.profileFreq) + optionNotes(profileOptions)
+      )
     );
   }
 
@@ -228,11 +256,26 @@
     const qs = questionsOf(cfg.product);
     const persona = personaById(cfg.persona);
     const pieces = [];
+    const answerText = (t) => {
+      if (t.status === "failed") return `Generation failed: ${t.error || "unknown error"}`;
+      if (t.status !== "done") return "Not generated yet.";
+      const direct = String(t.reply || "").trim();
+      if (direct) return direct;
+      const raw = String(t.raw || "")
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/<state>[\s\S]*?<\/state>/gi, "")
+        .replace(/<\/?reply>/gi, "")
+        .trim();
+      return raw || "Answer generated, but no readable reply text was returned.";
+    };
     for (let i = 0; i < run.turns.length; i++) {
       const t = run.turns[i];
       const label = `Q${i + 1}: ${(qs[i] && qs[i].question) || ""}`;
-      const content = t.status === "done" ? esc(t.reply || "") : t.status === "failed" ? `Generation failed: ${esc(t.error || "")}` : "Not generated yet.";
-      pieces.push(`<details><summary>${esc(label)}</summary><div class="qa"><p>${content}</p></div></details>`);
+      const content = answerText(t);
+      const rawBlock = t.status === "done" && !String(t.reply || "").trim() && String(t.raw || "").trim()
+        ? `<details class="raw-out"><summary>Show raw model output</summary><pre class="answer-text">${esc(String(t.raw || ""))}</pre></details>`
+        : "";
+      pieces.push(`<details ${i === 0 ? "open" : ""}><summary>${esc(label)}</summary><div class="qa"><pre class="answer-text">${esc(content)}</pre>${rawBlock}</div></details>`);
     }
     return `<article class="run-card">
       <div class="run-head">
