@@ -1,4 +1,4 @@
-const { BACKEND_AZURE_KEY } = require("./_shared");
+const { BACKEND_AZURE_KEY, DEMO_AZURE_KEY, DEFAULT_CONNECTION, DEMO_CONNECTION } = require("./_shared");
 
 function parseBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -38,7 +38,23 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const key = req.headers["api-key"] || BACKEND_AZURE_KEY || "";
+  const suppliedKey = req.headers["api-key"] || "";
+  const origin = new URL(body.url).origin;
+  const demoOrigin = new URL(DEMO_CONNECTION.endpoint).origin;
+  const key = suppliedKey || (origin === demoOrigin ? DEMO_AZURE_KEY : BACKEND_AZURE_KEY) || "";
+  if (!key) {
+    res.status(503).json({ error: { message: "Azure OpenAI is not configured on the server." } });
+    return;
+  }
+  if (!suppliedKey) {
+    const permittedOrigins = [DEFAULT_CONNECTION.endpoint, DEMO_CONNECTION.endpoint].map((endpoint) => {
+      try { return new URL(endpoint).origin; } catch (_) { return ""; }
+    });
+    if (!permittedOrigins.includes(new URL(body.url).origin)) {
+      res.status(403).json({ error: { message: "The server key can only be used with configured Azure resources." } });
+      return;
+    }
+  }
   const extraHeaders = {};
   if (body.headers && typeof body.headers === "object" && typeof body.headers["anthropic-version"] === "string") {
     extraHeaders["anthropic-version"] = body.headers["anthropic-version"];
