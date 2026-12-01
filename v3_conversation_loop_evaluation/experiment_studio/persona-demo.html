@@ -79,7 +79,13 @@ body.layer-open{overflow:hidden}.scrim{position:fixed;inset:0;background:#14241b
     return personaEntries(state.person).find((p) => (p.variantId || p.id) === state.variant) || personaEntries(state.person)[0] || PERSONAS[0];
   }
   function selectedPersonaId() { const e = selectedPersonaEntry(); return e ? e.id : "full_description"; }
-  function journeyTitle(id) { return id === "none" ? "No behavioral journey (baseline)" : (DATA.cycles[id] ? DATA.cycles[id].short_title.replace(/^Cycle \d+:\s*/, "") : id); }
+  const JOURNEY_COPY = {
+    C1: { label: "Journey 1: Warms up, then grows frustrated", note: "Starts uneasy, becomes more engaged, then ends frustrated when concerns remain unresolved." },
+    C2: { label: "Journey 2: Guarded, then fed up", note: "Remains cautious through most of the interview, then expresses stronger frustration at the end." },
+    C3: { label: "Journey 3: Positive, with a brief dip", note: "Starts engaged and positive, becomes less positive briefly, then recovers." },
+    C4: { label: "Journey 4: Gradually warms up", note: "Starts somewhat reserved and becomes more positive as the interview progresses." },
+  };
+  function journeyTitle(id) { return id === "none" ? "No behavioral journey (baseline)" : (JOURNEY_COPY[id] ? JOURNEY_COPY[id].label : (DATA.cycles[id] ? DATA.cycles[id].short_title : id)); }
 
   function setStatus(msg) {
     state.status = msg;
@@ -199,16 +205,16 @@ body.layer-open{overflow:hidden}.scrim{position:fixed;inset:0;background:#14241b
         {value:"short_version_2", label:VARIANT_LABEL.short_version_2, note:"A shorter profile focused on work style."}
       ], state.variant)));
 
-    const journeys = [{ value: "none", label: "No behavioral journey", note: "Baseline: the persona receives a profile without behavioral guidance." }, ...Object.values(DATA.cycles).map((c) => ({ value: c.id, label: c.short_title.replace(/^Cycle \d+:\s*/, ""), note: c.description || "A behavioral journey derived from a real speaker." }))];
+    const journeys = [{ value: "none", label: "No behavioral journey", note: "Baseline: the persona receives a profile without behavioral guidance." }, ...Object.values(DATA.cycles).map((c) => ({ value: c.id, label: journeyTitle(c.id), note: JOURNEY_COPY[c.id]?.note || c.description || "A behavioral journey derived from a real speaker." }))];
     renderLever("lever-journey", 3, "Journey Selection", "Select the behavioral journey assigned to the persona.",
       questionBlock("Behavioral journey", "Each journey describes how a real speaker's emotions changed over time.", tokenRow("journey", journeys, state.journey)));
 
     const disabled = state.journey === "none";
     renderLever("lever-design", 4, "Journey Design", "How the behavioral journey is represented in persona instructions.",
       (disabled ? '<p class="inactive-note">Select a behavioral journey to configure these options.</p>' : '')
-      + questionBlock("Guidance detail", "How much behavioral guidance should be included?", tokenRow("detail", [
-        {value:"brief", label:"Brief cue", note:"A few general behavior rules."},
-        {value:"detailed", label:"Detailed cue", note:"Additional rules for reactions and emotional shifts."}
+      + questionBlock("Guidance detail", "Choose how much instruction the persona receives about how to behave. The examples below illustrate the difference; the actual rules depend on the journey.", tokenRow("detail", [
+        {value:"brief", label:"Brief cue: General tendencies", note:"A few broad rules. Example: look for what could go wrong before giving a new tool credit."},
+        {value:"detailed", label:"Detailed cue: Specific reactions", note:"Includes general rules plus more specific responses. Example: if a screen feels incomplete, trust drops and the persona stays guarded."}
       ], state.detail, disabled))
       + questionBlock("Cue timing", "When should guidance be provided?", tokenRow("timing", [
         {value:"opening", label:"Opening turn only", note:"Set the initial tone and carry state forward."},
