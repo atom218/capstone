@@ -21,6 +21,7 @@ EXPANDED = HERE.parent / "expanded_runs" / "expanded_runs.json"
 sys.path.insert(0, str(HERE.parent / "expanded_runs"))
 from persona_matrix import apply_to_studio_data  # noqa: E402
 OUT = HERE / "experiment-studio.html"
+DEMO_OUT = HERE / "persona-demo.html"
 JS_ORDER = ["judge_rubric.js", "core.js", "judge2.js", "design.js", "interviews.js", "evaluate.js", "compare.js", "app.js"]
 KEEP = ["persona_texts", "format_block", "cycles", "products", "sessions", "azure_default", "insights"]
 
@@ -39,12 +40,7 @@ def load_v3_data():
     return data
 
 
-def main():
-    data = load_v3_data()
-    template = (HERE / "studio_template.html").read_text(encoding="utf-8")
-    css = (HERE / "studio.css").read_text(encoding="utf-8")
-    js = "\n\n".join((HERE / "js" / name).read_text(encoding="utf-8") for name in JS_ORDER)
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+def cloud_defaults():
     cloud = {
         "enabled": str(os.environ.get("STUDIO_FIREBASE_ENABLED", "")).lower() in {"1", "true", "yes", "on"},
         "workspaceId": os.environ.get("STUDIO_FIREBASE_WORKSPACE_ID", "accenture-northwestern-eval"),
@@ -58,7 +54,17 @@ def main():
             "messagingSenderId": os.environ.get("STUDIO_FIREBASE_MESSAGING_SENDER_ID", ""),
         },
     }
-    cloud_payload = json.dumps(cloud, ensure_ascii=False).replace("</", "<\\/")
+    return cloud
+
+
+def main():
+    data = load_v3_data()
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    cloud_payload = json.dumps(cloud_defaults(), ensure_ascii=False).replace("</", "<\\/")
+
+    template = (HERE / "studio_template.html").read_text(encoding="utf-8")
+    css = (HERE / "studio.css").read_text(encoding="utf-8")
+    js = "\n\n".join((HERE / "js" / name).read_text(encoding="utf-8") for name in JS_ORDER)
     page = (
         template.replace("/*__CSS__*/", css)
         .replace("/*__JS__*/", js)
@@ -66,8 +72,21 @@ def main():
         .replace("/*__CLOUD__*/", cloud_payload)
     )
     OUT.write_text(page, encoding="utf-8")
+
+    demo_template = (HERE / "demo_template.html").read_text(encoding="utf-8")
+    demo_css = (HERE / "demo.css").read_text(encoding="utf-8")
+    demo_js = (HERE / "demo.js").read_text(encoding="utf-8")
+    demo_page = (
+        demo_template.replace("/*__DEMO_CSS__*/", demo_css)
+        .replace("/*__DEMO_JS__*/", demo_js)
+        .replace("/*__DATA__*/", payload)
+        .replace("/*__CLOUD__*/", cloud_payload)
+    )
+    DEMO_OUT.write_text(demo_page, encoding="utf-8")
+
     sessions = len(data["sessions"])
     print(f"Wrote {OUT.name} ({OUT.stat().st_size / 1024:.0f} KB) with {sessions} saved interviews.")
+    print(f"Wrote {DEMO_OUT.name} ({DEMO_OUT.stat().st_size / 1024:.0f} KB).")
 
 
 if __name__ == "__main__":

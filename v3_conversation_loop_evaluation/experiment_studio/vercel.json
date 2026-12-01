@@ -12,6 +12,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/", "destination": "/experiment-studio.html" }
+    { "source": "/", "destination": "/experiment-studio.html" },
+    { "source": "/demo", "destination": "/persona-demo.html" }
   ]
 }
