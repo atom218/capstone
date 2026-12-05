@@ -18,8 +18,9 @@ and has four workspaces:
   D question and screen, E reminder), the raw message, and the answer with its
   private thought and state hand-off. The blocks are rebuilt with the same
   logic as `conversation_loop.py` and checked against the recorded message.
-  All 140 saved answers match exactly.
-- **Evaluate.** Opens on "Continue my reviews". Your assignments appear as a
+  All saved answers match exactly.
+- **Evaluate.** Opens on "Continue my reviews". A persona switch chooses whose
+  queue is being scored. Your assignments appear as a
   grid, with questions down the side and interviews across the top, one cell
   per response showing its review status and totals per row and column.
   Interviews carry neutral numbers shuffled for each reviewer, so the grid
@@ -100,6 +101,15 @@ terminal window open while you work; press Ctrl+C to stop the server.
 The top bar should show **Local helper**. This confirms the browser can reach
 the local server; it does not confirm that Azure credentials work. Open
 **Interviews** to browse the saved runs without making a model call.
+
+### 2b. Open the simplified client demo UI
+
+The same build now includes a one-screen, non-technical demo experience:
+
+- local URL: `http://127.0.0.1:8766/experiment_studio/persona-demo.html`
+- deployed URL: `/demo` (for example `https://capstone-experimentstudio.vercel.app/demo`)
+
+This route focuses only on choosing a combination and generating interviews.
 
 ### 3. Enable live interviews and the LLM judge (optional)
 
@@ -209,7 +219,8 @@ python3 build_studio.py
 | `Start Experiment Studio.command` | Double-click launcher for macOS |
 | `run_studio.py` | Local server: rebuilds, serves, opens the browser, relays model calls, reads `.env` |
 | `.env.example` | Template for the local Azure settings; copy to `.env` |
-| `vercel.json` | Vercel static-host config (routes `/` to `experiment-studio.html`) |
+| `vercel.json` | Vercel static-host config (routes `/` to `experiment-studio.html`, `/demo` to `persona-demo.html`) |
+| `demo_template.html`, `demo.css`, `demo.js` | Source for the simplified one-screen client demo UI |
 | `firebase/firestore.rules` | Firestore rules template for no-login team syncing |
 | `firebase/schema.md` | Firestore document schema used by Team sync |
 | `js/core.js` | Data model, storage, drag-and-drop engine, twin rail, and a port of `build_card`, `build_messages` and `update_session_state` from `src/personas/conversation_loop.py`. Also the live runner and LLM judge. |
@@ -235,23 +246,31 @@ temperature, token limit and input versions.
 
 ## Expanded saved runs
 
-The original v3 dashboard covers 20 interviews on two products. The other 88
-interviews in the full matrix were generated with the same loop and settings,
-and are stored separately in `../expanded_runs/`. The full matrix is:
+The original v3 dashboard covers 20 interviews on two products. The
+`../expanded_runs/` folder now contains:
+
+- 88 matrix-completion sessions for Filomena from earlier work;
+- 432 sessions for the 4 added personas (108 each).
+
+Studio now serves the full canonical matrix: 5 personas × 108 sessions each =
+540 interviews (3,780 answers). The full matrix design is:
 
 - 4 products;
 - 3 persona variants;
 - for each product and persona, a baseline plus 4 cycles × brief and detailed
   cues.
 
-So every product now has a matched baseline for every persona, including the
-short-persona runs S7 and S8.
+So every product now has a matched baseline for every persona and biography
+variant.
 
 - `expanded_runs/run_missing_sessions.py` builds the same Block A cards and
   prompts as `src/personas/conversation_loop.py`. Its settings are temperature
   0.7, `top_p` 0.9, 360 tokens and two verbatim turns. It skips any
   configuration already in the v3 dashboard or in `expanded_runs.json`, so it
   can be stopped and resumed.
+- It supports `--person` (`filomena`, `steven`, `victoria`, `amelia`,
+  `carolina`, or `new`) and `--dry-run` to print pending sessions without
+  model calls.
 - It reads the Cash Flow Planner and Common Ground packs from
   `expanded_runs/inputs/`. This folder is git-ignored. Unzip
   `product_interview_inputs.zip` from the team Drive (Product → Product specs
@@ -271,16 +290,14 @@ ids. Each additional person prefixes that id with a slug, for example
 - `C<n>_<product>_<arm>_<persona>` for grounded runs, for example
   `C3_sexual_fine_short_behavioral`.
 
-`persona_library.json` holds Filomena plus four more adults from
+`persona_library.json` holds the five active adult personas from
 `persona_standard_dataset_v3.csv` on the team Drive. The dashboard lists them
-in Design, Interviews, Evaluate, and Compare. Only Filomena has answers.
-`python3 run_missing_sessions.py --dry-run` prints the matrix and does not call
-a model. `python3 run_missing_sessions.py --person new` is the command that
-generates the four new people when you choose to run it.
+in Design, Interviews, Evaluate, and Compare.
 
 ```
 cd v3_conversation_loop_evaluation/expanded_runs
-/opt/miniconda3/bin/python run_missing_sessions.py   # needs numpy, pandas, Pillow
+python3 run_missing_sessions.py --dry-run
+python3 run_missing_sessions.py --person new
 ```
 
 The Azure key comes from `AZURE_OPENAI_API_KEY`, `experiment_studio/.env`, or
@@ -293,6 +310,8 @@ browser. When Team sync is enabled, the same data is also merged into Firestore
 (`studioWorkspaces/<workspaceId>`) and streamed back to all connected
 reviewers. The **Data** menu still exports everything as JSON (which can be
 imported elsewhere) or exports scores as CSV, for example into `results/`.
+Automated judge lanes are intentionally excluded from browser `localStorage`
+to avoid quota exhaustion; those heavy results are read from Firestore shards.
 
 ## LLM judges (rubric document)
 
@@ -315,12 +334,12 @@ team's Azure resource through the backend proxy, which holds the key.
   retried with the problems listed. Nothing partial is stored.
 - **Earlier scores are kept.** The previous Claude run stays in
   `llm:claude-opus-5-5-fast`. New scores go to `llm:claude-opus-5-5-fast:rubric2`
-  and `llm:gpt-6.1-sol:rubric2`, stored in their own Firestore documents, two
-  per product per judge (for example
-  `<workspace>--judge-gpt-rubric2-cash-flow-planning-0` and `-1`), so every
-  answer can be judged while each document and the main workspace document
-  stay under the 1 MiB limit. The original `-p0`/`-p1` documents are an unused
-  backup from before this split (`tools/migrate_judge_shards.cjs`).
+  and `llm:gpt-6.1-sol:rubric2`, stored in per-product shard documents. Filomena
+  keeps the original product shard IDs, and each added persona uses a persona
+  code in the shard ID (for example `-st-`, `-vi-`, `-am-`, `-ca-`) so all judge
+  docs stay under Firestore's 1 MiB document limit.
+- **Latest status.** The four new personas are fully judged in both new-rubric
+  lanes (3,024 answers per lane). The old Claude lane remains unchanged.
 
 Open any response in **Evaluate** to compare Human, Claude (previous), Claude
 (new), GPT-6.1 (new) and Jev side by side; hover a score for its rationale.
@@ -331,6 +350,7 @@ rationales (CSV)** download the results. From a terminal:
 python3 tools/extract_rubric.py && python3 build_studio.py   # after editing the .docx
 node tools/run_rubric_judges.cjs                             # score any pending answers
 node tools/run_rubric_judges.cjs --products cash-flow-planning,sexual-health   # every answer of these products
+node tools/run_rubric_judges.cjs --people steven,victoria,amelia,carolina --judges claude2,gpt2
 node tools/export_scores.cjs                                 # write the CSVs to exports/
 node --test tests/*.cjs
 ```

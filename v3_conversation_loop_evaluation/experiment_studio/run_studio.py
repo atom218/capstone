@@ -23,6 +23,7 @@ import secrets
 import os
 import sys
 import webbrowser
+from urllib.parse import unquote, urlsplit
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -75,7 +76,7 @@ def load_env_files():
 
 
 FIRST_PORT = int(os.environ.get("STUDIO_PORT", "8766"))
-PAGE = "experiment_studio/experiment-studio.html"
+PAGE = "experiment_studio/persona-demo.html" if os.environ.get("STUDIO_DEMO") == "1" else "experiment_studio/experiment-studio.html"
 
 
 # A fresh secret per run. Only the dashboard page can read it (same origin, no CORS headers),
@@ -98,6 +99,10 @@ class QuietHandler(Handler):
         return self._json(403, {"error": {"message": f"Refused by the local helper: {why}"}})
 
     def do_GET(self):
+        # Local settings can contain credentials and must never be served as static files.
+        parts = unquote(urlsplit(self.path).path).split("/")
+        if any(part == ".env" or part.startswith(".env.") for part in parts):
+            return self._json(404, {"error": {"message": "Not found."}})
         if self.path.startswith("/api/"):
             if not self._host_ok():
                 return self._refuse("unexpected host.")

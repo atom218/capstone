@@ -1126,6 +1126,10 @@ function connDefaults() {
 }
 function getConn() {
   // Precedence: what the person saved in the dialog, then the team's .env (via run_studio.py), then built-in defaults.
+  if (window.STUDIO_DEMO_SERVER_CONNECTION) {
+    const d = (CONN.envConfig && (CONN.envConfig.demoConnection || CONN.envConfig)) || {};
+    return { ...connDefaults(), provider: "azure-openai", endpoint: d.endpoint || connDefaults().endpoint, deployment: d.deployment || "gpt-4o", apiVersion: d.apiVersion || "2024-12-01-preview", key: "" };
+  }
   const envKeys = ["provider", "endpoint", "deployment", "model", "apiVersion"];
   const env = CONN.envConfig ? Object.fromEntries(envKeys.filter((k) => CONN.envConfig[k]).map((k) => [k, CONN.envConfig[k]])) : {};
   let c = { ...connDefaults(), ...env, ...(STORE.conn || {}) };
@@ -1148,7 +1152,8 @@ function detectHelper() {
       if (!cfg) return;
       CONN.envConfig = cfg;
       CONN.token = cfg.token || null; // per-session secret that proves the request came from this page
-      CONN.helper.hasKey = CONN.helper.hasKey || !!cfg.has_key;
+      CONN.helper.hasKey = window.STUDIO_DEMO_SERVER_CONNECTION && cfg.demoHasKey != null
+        ? !!cfg.demoHasKey : (CONN.helper.hasKey || !!cfg.has_key);
       if (cfg.firebaseEnabled != null) cloudCfg().enabled = String(cfg.firebaseEnabled).toLowerCase() === "true" || String(cfg.firebaseEnabled) === "1";
       if (cfg.firebaseWorkspaceId) cloudCfg().workspaceId = cfg.firebaseWorkspaceId;
       if (cfg.firebasePasscode) cloudCfg().passcode = cfg.firebasePasscode;
@@ -1373,9 +1378,14 @@ async function generateRun(runId, onTick) {
       let state = i === 0 ? openingState(run.cfg) : run.turns[i - 1].state_after;
       const built = buildTurn(run.cfg, personaText, qs[i], prior, state);
       const image = isScreen(qs[i]) ? qs[i].screenshot_data_uri : null;
+      const messages = toMessages(run.system, built.recent, built.userText, image);
+      // Keep the exact text and order without duplicating large embedded image data in localStorage.
+      t.requestMessages = messages.map((m) => ({ role: m.role, content: Array.isArray(m.content)
+        ? m.content.map((part) => part.type === "image_url" ? { type: "image_url", source: "product_screen" } : part)
+        : m.content }));
       t.status = "running"; t.error = null; onTick && onTick();
       try {
-        const res = await chat(toMessages(run.system, built.recent, built.userText, image), run.model ? { temperature: run.model.temperature, maxTokens: run.model.maxTokens, deployment: run.model.deployment, apiVersion: run.model.apiVersion } : {});
+        const res = await chat(messages, run.model ? { temperature: run.model.temperature, maxTokens: run.model.maxTokens, deployment: run.model.deployment, apiVersion: run.model.apiVersion } : {});
         const p = parseOut(res.text);
         Object.assign(t, {
           status: "done", reply: p.reply, think: p.think, model_state: p.state, state_before: state,

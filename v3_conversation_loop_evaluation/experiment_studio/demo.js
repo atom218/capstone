@@ -4,9 +4,9 @@
   const $ = (id) => document.getElementById(id);
   const VARIANT_ORDER = ["full_description", "short_version_1", "short_version_2"];
   const VARIANT_LABEL = {
-    full_description: "Full profile",
-    short_version_1: "Short profile (with demographics)",
-    short_version_2: "Short profile (work style only)",
+    full_description: "Full persona definition",
+    short_version_1: "Demographic persona summary",
+    short_version_2: "Work-style summary",
   };
   const KEEP_LABEL = {
     1: "Remember last answer",
@@ -34,7 +34,13 @@
     return personaEntries(state.person).find((p) => (p.variantId || p.id) === state.variant) || personaEntries(state.person)[0] || PERSONAS[0];
   }
   function selectedPersonaId() { const e = selectedPersonaEntry(); return e ? e.id : "full_description"; }
-  function journeyTitle(id) { return id === "none" ? "No mood journey (baseline)" : (DATA.cycles[id] ? DATA.cycles[id].short_title.replace(/^Cycle \d+:\s*/, "") : id); }
+  const JOURNEY_COPY = {
+    C1: { label: "Journey 1: Warms up, then grows frustrated", note: "Starts uneasy, becomes more engaged, then ends frustrated when concerns remain unresolved." },
+    C2: { label: "Journey 2: Guarded, then fed up", note: "Remains cautious through most of the interview, then expresses stronger frustration at the end." },
+    C3: { label: "Journey 3: Positive, with a brief dip", note: "Starts engaged and positive, becomes less positive briefly, then recovers." },
+    C4: { label: "Journey 4: Gradually warms up", note: "Starts somewhat reserved and becomes more positive as the interview progresses." },
+  };
+  function journeyTitle(id) { return id === "none" ? "No behavioral journey (baseline)" : (JOURNEY_COPY[id] ? JOURNEY_COPY[id].label : (DATA.cycles[id] ? DATA.cycles[id].short_title : id)); }
 
   function setStatus(msg) {
     state.status = msg;
@@ -93,8 +99,7 @@
     if (state.running) return;
     await detectHelper();
     if (!connReady()) {
-      setStatus("Connection info is needed before generation. Please add it once.");
-      connModal(() => startGeneration());
+      setStatus(location.protocol === "file:" ? "Open the demo through the local Experiment Studio server. Double-click Start Experiment Studio.command, then open the demo link shown there." : "The server connection is not ready. Ask the demo administrator to configure the Azure OpenAI key on the server.");
       return;
     }
 
@@ -114,136 +119,81 @@
     state.runIds = [...created, ...state.runIds.filter((id) => STORE.liveRuns[id])];
     persist(true);
     renderResults();
+    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
 
     setStatus(`Generating ${created.length} interview${created.length > 1 ? "s" : ""}...`);
     for (const id of created) await generateRun(id, renderResults);
     state.running = false;
     $("runBtn").disabled = false;
-    setStatus("Generation complete. Open the cards below to read each answer.");
+    setStatus(created.some((id) => runProgress(STORE.liveRuns[id]).failed) ? "Some answers could not be generated. Open the interview below for details." : "Generation complete. Open the interviews below to read each answer.");
     renderResults();
   }
 
   function renderLever(targetId, num, title, note, body) {
     const el = $(targetId);
-    el.innerHTML = `<div class="lever-head"><span class="lever-num">${num}</span><h2 class="lever-title">${title}</h2></div><p class="lever-note">${note}</p>${body}`;
+    el.innerHTML = `<div class="lever-head"><span class="lever-num">${num}</span><h3 class="lever-title">${title}</h3></div><p class="lever-note">${note}</p><div class="lever-content">${body}</div>`;
   }
 
-  function tokenRow(name, options, selected) {
-    return `<div class="row">${options.map((o) => `<button class="token" data-set="${esc(name)}" data-value="${esc(String(o.value))}" aria-pressed="${String(o.value) === String(selected)}">${esc(o.label)}</button>`).join("")}</div>`;
-  }
-  function optionNotes(options) {
-    return `<ul class="choice-help">${options.map((o) => `<li><b>${esc(o.label)}:</b> ${esc(o.note)}</li>`).join("")}</ul>`;
+  function tokenRow(name, options, selected, disabled = false) {
+    return `<div class="row" role="group">${options.map((o) => `<button type="button" class="token" data-set="${esc(name)}" data-value="${esc(String(o.value))}" aria-pressed="${String(o.value) === String(selected)}" ${disabled ? "disabled" : ""}><span class="choice-indicator" aria-hidden="true"></span><span><strong>${esc(o.label)}</strong>${o.note ? `<small>${esc(o.note)}</small>` : ""}</span></button>`).join("")}</div>`;
   }
   function questionBlock(title, note, controls) {
-    return `<section class="question-box"><h3>${esc(title)}</h3><p>${esc(note)}</p>${controls}</section>`;
+    return `<section class="question-box"><h4>${esc(title)}</h4>${note ? `<p>${esc(note)}</p>` : ""}${controls}</section>`;
   }
 
   function renderLevers() {
-    renderLever(
-      "lever-product",
-      1,
-      "Product Scenario",
-      "What product experience should this interview test?",
-      tokenRow("product", PRODUCTS.filter((p) => !p.missing).map((p) => ({ value: p.id, label: p.short })), state.product)
-    );
+    const productDescriptions = {
+      "subscription-management": "Manage recurring subscriptions in a banking app.",
+      "mental-wellness": "Explore a mental wellness app.",
+      "cash-flow-planning": "Plan and manage business cash flow.",
+      "sexual-health": "Explore a sexual health app."
+    };
+    renderLever("lever-product", 1, "Product Scenario", "The product context used to test the persona.",
+      questionBlock("Product", "Each scenario includes seven interview questions and product screens.", tokenRow("product", PRODUCTS.filter((p) => !p.missing).map((p) => ({ value: p.id, label: p.name, note: productDescriptions[p.id] || "" })), state.product)));
 
     const person = people().find((p) => p.id === state.person) || people()[0];
-    renderLever(
-      "lever-persona",
-      2,
-      "Persona Design",
-      "Choose a persona and how much profile detail to include.",
-      tokenRow("person", people().map((p) => ({ value: p.id, label: p.name })), state.person)
-      + "<div style='height:8px'></div>"
-      + tokenRow("variant", VARIANT_ORDER.map((id) => ({ value: id, label: VARIANT_LABEL[id] })), state.variant)
-      + (person ? `<p class="lever-note" style="margin-top:8px">${esc(person.role || "")}</p>` : "")
-    );
+    renderLever("lever-persona", 2, "Persona Design", "How much identity information is provided to the persona.",
+      questionBlock("Persona", "Choose who will be interviewed.", tokenRow("person", people().map((p) => ({ value: p.id, label: p.name, note: p.role || "" })), state.person))
+      + questionBlock("Identity detail", "Choose the amount of background included.", tokenRow("variant", [
+        {value:"full_description", label:VARIANT_LABEL.full_description, note:"The complete persona profile."},
+        {value:"short_version_1", label:VARIANT_LABEL.short_version_1, note:"A shorter profile including demographics."},
+        {value:"short_version_2", label:VARIANT_LABEL.short_version_2, note:"A shorter profile focused on work style."}
+      ], state.variant)));
 
-    const journeys = [{ value: "none", label: "No mood journey" }, ...Object.values(DATA.cycles).map((c) => ({ value: c.id, label: c.short_title.replace(/^Cycle \d+:\s*/, "") }))];
-    const journeyNotes = [
-      { label: "No mood journey", note: "Baseline interview. The persona stays emotionally neutral." },
-      ...Object.values(DATA.cycles).map((c) => ({
-        label: c.short_title.replace(/^Cycle \d+:\s*/, ""),
-        note: c.description || "A predefined emotional path across the 7 interview questions.",
-      })),
-    ];
-    renderLever(
-      "lever-journey",
-      3,
-      "Journey Selection",
-      "Choose the emotional path you want the interview to follow.",
-      tokenRow("journey", journeys, state.journey) + optionNotes(journeyNotes)
-    );
+    const journeys = [{ value: "none", label: "No behavioral journey", note: "Baseline: the persona receives a profile without behavioral guidance." }, ...Object.values(DATA.cycles).map((c) => ({ value: c.id, label: journeyTitle(c.id), note: JOURNEY_COPY[c.id]?.note || c.description || "A behavioral journey derived from a real speaker." }))];
+    renderLever("lever-journey", 3, "Journey Selection", "Select the behavioral journey assigned to the persona.",
+      questionBlock("Behavioral journey", "Each journey describes how a real speaker's emotions changed over time.", tokenRow("journey", journeys, state.journey)));
 
     const disabled = state.journey === "none";
-    const detailOptions = [
-      { value: "brief", label: "Light mood guidance", note: "Keeps mood influence subtle and lightweight." },
-      { value: "detailed", label: "Detailed mood guidance", note: "Adds stronger behavior instructions at each turn." },
-    ];
-    const timingOptions = [
-      { value: "opening", label: "Apply at first question only", note: "Sets the initial tone, then lets the conversation evolve naturally." },
-      { value: "every", label: "Apply at every question", note: "Refreshes mood guidance at each question." },
-      { value: "full", label: "Apply every question + full mood arc", note: "Uses the full 7-step emotional path from start to end." },
-    ];
-    renderLever(
-      "lever-design",
-      4,
-      "Journey Design",
-      disabled ? "Journey design is disabled because baseline mode is selected." : "Answer these two questions to shape how journey cues are applied.",
-      questionBlock(
-        "Question 1: How strong should mood guidance be?",
-        "This controls how much emotional behavior guidance we include.",
-        tokenRow("detail", detailOptions, state.detail) + optionNotes(detailOptions)
-      )
-      + questionBlock(
-        "Question 2: How often should mood guidance be applied?",
-        "This controls when the model receives those mood cues.",
-        tokenRow("timing", timingOptions, state.timing) + optionNotes(timingOptions)
-      )
-      + (disabled ? `<p class="lever-note" style="margin-top:8px">The interview will run as baseline only.</p>` : "")
-    );
+    renderLever("lever-design", 4, "Journey Design", "How the behavioral journey is represented in persona instructions.",
+      (disabled ? '<p class="inactive-note">Select a behavioral journey to configure these options.</p>' : '')
+      + questionBlock("Guidance detail", "Choose how much instruction the persona receives about how to behave. The examples below illustrate the difference; the actual rules depend on the journey.", tokenRow("detail", [
+        {value:"brief", label:"Brief cue: General tendencies", note:"A few broad rules. Example: look for what could go wrong before giving a new tool credit."},
+        {value:"detailed", label:"Detailed cue: Specific reactions", note:"Includes general rules plus more specific responses. Example: if a screen feels incomplete, trust drops and the persona stays guarded."}
+      ], state.detail, disabled))
+      + questionBlock("Cue timing", "When should guidance be provided?", tokenRow("timing", [
+        {value:"opening", label:"Opening turn only", note:"Set the initial tone and carry state forward."},
+        {value:"every", label:"Every turn", note:"Refresh guidance with each question."},
+        {value:"full", label:"Every turn + full journey", note:"Also include the complete seven-stage journey."}
+      ], state.timing, disabled)));
 
-    const memoryOptions = [
-      { value: 1, label: KEEP_LABEL[1], note: "Good for quick, focused answers." },
-      { value: 2, label: KEEP_LABEL[2], note: "Balanced memory for most demos." },
-      { value: 7, label: KEEP_LABEL[7], note: "Keeps all previous answers in full context." },
-    ];
-    const profileOptions = [
-      { value: "once", label: "Profile appears once", note: "Cleaner prompt, less repetition." },
-      { value: "each", label: "Profile repeats every question", note: "Stronger persona reinforcement each turn." },
-    ];
-    renderLever(
-      "lever-conversation",
-      5,
-      "Conversation Design",
-      "Answer these two questions to control memory and profile reminders.",
-      questionBlock(
-        "Question 1: How much previous conversation should be remembered?",
-        "This sets how much prior context is shown for each new answer.",
-        tokenRow("keep", memoryOptions, state.keep) + optionNotes(memoryOptions)
-      )
-      + questionBlock(
-        "Question 2: How often should the profile be repeated?",
-        "This controls whether persona details are shown once or every turn.",
-        tokenRow("profileFreq", profileOptions, state.profileFreq) + optionNotes(profileOptions)
-      )
-    );
+    renderLever("lever-conversation", 5, "Conversation Design", "How the interview is structured and what it remembers.",
+      questionBlock("Memory setup", "Previous answers included with each new question.", tokenRow("keep", [
+        {value:1, label:"Last answer"}, {value:2, label:"Last two answers"}, {value:7, label:"Full conversation"}
+      ], state.keep))
+      + questionBlock("Persona reminders", "How often the persona profile is included.", tokenRow("profileFreq", [
+        {value:"once", label:"At the start"}, {value:"each", label:"Every question"}
+      ], state.profileFreq)));
   }
 
   function renderSummary() {
     const person = people().find((p) => p.id === state.person);
-    const variant = VARIANT_LABEL[state.variant] || state.variant;
     const product = (PRODUCTS.find((p) => p.id === state.product) || {}).name || state.product;
     const journey = journeyTitle(state.journey);
-    const modeText = state.journey === "none" ? "Baseline only" : (state.mode === "pair" ? "Comparison pair (baseline + mood-guided)" : "Mood-guided only");
     $("summary").innerHTML = `
-      <b>Selected combination:</b> ${esc(product)} · ${esc(person ? person.name : "")} (${esc(variant)}) · ${esc(journey)} · ${esc(modeText)}.<br/>
-      <span>Memory: ${esc(KEEP_LABEL[state.keep] || String(state.keep))}. Profile visibility: ${state.profileFreq === "each" ? "repeated each question" : "shown once"}.</span>
-      <div class="row" style="margin-top:8px">
-        <span class="small" style="color:#5f5a89">Output mode:</span>
-        <button class="token" data-set="mode" data-value="pair" aria-pressed="${state.mode === "pair"}">Generate comparison pair</button>
-        <button class="token" data-set="mode" data-value="single" aria-pressed="${state.mode === "single"}">Generate only selected journey</button>
-      </div>
+      <p class="eyebrow">YOUR EXPERIMENT</p><h2>Ready to generate?</h2>
+      <p><b>${esc(product)}</b> with <b>${esc(person ? person.name : "")}</b> · ${esc(journey)}.</p>
+      ${state.journey === "none" ? '<p class="summary-help">This creates one baseline interview without behavioral guidance.</p>' : `<div class="output-choice"><span>Interview output</span>${tokenRow("mode", [{value:"pair",label:"Baseline + grounded",note:"Compare the same questions side by side."},{value:"single",label:"Grounded only",note:"Generate the selected journey only."}], state.mode)}</div>`}
     `;
   }
 
@@ -268,6 +218,21 @@
         .trim();
       return raw || "Answer generated, but no readable reply text was returned.";
     };
+    function promptView(t, question, i) {
+      if (!t.requestMessages) return "";
+      const messages = t.requestMessages.map((message) => {
+        const content = Array.isArray(message.content) ? message.content.map((part) => {
+          if (part.type === "text") return `<pre class="prompt-text">${esc(part.text)}</pre>`;
+          if (part.type === "image_url") {
+            const uri = question && question.screenshot_data_uri;
+            return uri ? `<figure><img src="${esc(uri)}" alt="Product screen sent with question ${i + 1}"><figcaption>Product screen sent to the model</figcaption></figure>` : '<p>Product screen was sent, but the image is unavailable in this copy.</p>';
+          }
+          return "";
+        }).join("") : `<pre class="prompt-text">${esc(message.content)}</pre>`;
+        return `<div class="prompt-message"><h5>${esc(message.role)}</h5>${content}</div>`;
+      }).join("");
+      return `<details class="prompt-view" data-detail="${esc(run.id)}-prompt-${i}"><summary>View exact prompt and images</summary><div class="prompt-content">${messages}</div></details>`;
+    }
     for (let i = 0; i < run.turns.length; i++) {
       const t = run.turns[i];
       const label = `Q${i + 1}: ${(qs[i] && qs[i].question) || ""}`;
@@ -275,7 +240,7 @@
       const rawBlock = t.status === "done" && !String(t.reply || "").trim() && String(t.raw || "").trim()
         ? `<details class="raw-out"><summary>Show raw model output</summary><pre class="answer-text">${esc(String(t.raw || ""))}</pre></details>`
         : "";
-      pieces.push(`<details ${i === 0 ? "open" : ""}><summary>${esc(label)}</summary><div class="qa"><pre class="answer-text">${esc(content)}</pre>${rawBlock}</div></details>`);
+      pieces.push(`<details data-detail="${esc(run.id)}-question-${i}" ${i === 0 ? "open" : ""}><summary>${esc(label)}</summary><div class="qa"><pre class="answer-text">${esc(content)}</pre>${promptView(t, qs[i], i)}${rawBlock}</div></details>`);
     }
     return `<article class="run-card">
       <div class="run-head">
@@ -295,7 +260,10 @@
       $("results").innerHTML = "";
       return;
     }
+    const openDetails = new Set([...$("results").querySelectorAll("details[data-detail][open]")].map((el) => el.dataset.detail));
+    const hadDetails = !!$("results").querySelector("details[data-detail]");
     $("results").innerHTML = ids.map((id) => runCard(STORE.liveRuns[id])).join("");
+    if (hadDetails) $("results").querySelectorAll("details[data-detail]").forEach((el) => { el.open = openDetails.has(el.dataset.detail); });
   }
 
   function applySet(name, value) {
@@ -305,7 +273,7 @@
       if (!personaEntries(state.person).some((p) => (p.variantId || p.id) === state.variant)) state.variant = "full_description";
     }
     if (name === "variant") state.variant = value;
-    if (name === "journey") state.journey = value;
+    if (name === "journey") { const wasBaseline = state.journey === "none"; state.journey = value; if (wasBaseline && value !== "none") state.mode = "pair"; }
     if (name === "detail") state.detail = value;
     if (name === "timing") state.timing = value;
     if (name === "keep") state.keep = Number(value);
@@ -325,11 +293,10 @@
 
   async function init() {
     cloudCfg().enabled = false;
-    Object.keys(STORE.liveRuns).forEach((id) => { if (id.startsWith("demo_ui_")) delete STORE.liveRuns[id]; });
-    Object.keys(STORE.liveStudies).forEach((id) => { if (id.startsWith("demo_ui_")) delete STORE.liveStudies[id]; });
-    persistWithoutCloud(true);
+    state.runIds = Object.keys(STORE.liveRuns).filter((id) => id.startsWith("demo_ui_")).sort((a, b) => (STORE.liveRuns[b].createdAt || "").localeCompare(STORE.liveRuns[a].createdAt || ""));
 
     document.body.addEventListener("click", (e) => {
+      if (e.target.closest("[data-action=close-layer]")) { closeLayer(); return; }
       const t = e.target.closest("[data-set]");
       if (t) { applySet(t.dataset.set, t.dataset.value); return; }
       if (e.target.id === "runBtn") startGeneration();
@@ -338,7 +305,7 @@
 
     await detectHelper();
     if (connReady()) setStatus("Connected. Your selection will generate a full 7-question interview.");
-    else setStatus("Connection not ready yet. Click Generate Interview and add connection details once.");
+    else setStatus(location.protocol === "file:" ? "To generate interviews, start Experiment Studio and open its local demo URL in your browser." : "Server connection unavailable. The demo administrator needs to configure the Azure OpenAI key.");
     render();
   }
 
